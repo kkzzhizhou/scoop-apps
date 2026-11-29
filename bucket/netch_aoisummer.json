@@ -1,36 +1,56 @@
 {
-    "homepage": "https://github.com/NetchX/Netch",
-    "description": "Game accelerator. Support Socks5, Shadowsocks, ShadowsocksR, V2Ray protocol. UDP NAT FullCone",
-    "license": "MIT",
-    "version": "1.9.7",
+    "homepage": "https://github.com/netchx/netch",
+    "description": "A simple proxy client",
+    "license": "GPL-3.0",
+    "version": "2.1.1",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/NetchX/Netch/releases/download/1.9.7/Netch.7z",
-            "hash": "692aa6ddd20ed98cf9dd1c51c0495206c8ea3aeef9e9f50fb1de94eca28be5a8"
+            "url": "https://github.com/netchx/netch/releases/download/2.1.1/Netch-2.1.1-winui-x64-framework-dependent.7z",
+            "hash": "3f37eb45a6ef17012324021b07c8b667afc7a4b012d0becd747fa4c4c61229c2"
         }
     },
-    "extract_dir": "Netch",
     "persist": [
         "data",
         "mode"
     ],
+    "pre_install": [
+        "$condition1 = $false",
+        "$condition2 = $false",
+        "$file1 = \"$persist_dir\\mode\\.manifest.json\"",
+        "if (Test-Path $file1 -PathType Leaf) {",
+        "    $json = Get-Content $file1 -Raw | ConvertFrom-Json",
+        "    $condition1 = $json.Source -like '*v2*'",
+        "}",
+        "$file2 = \"$persist_dir\\data\\settings.json\"",
+        "if (Test-Path $file2 -PathType Leaf) {",
+        "    $json = Get-Content $file2 -Raw | ConvertFrom-Json",
+        "    $condition2 = $json.ModeBranch -like '*v2*'",
+        "}",
+        "if (-not ($condition1 -or $condition2)) {",
+        "    Write-Host 'Rename v1 directory...'",
+        "    Rename-Item \"$persist_dir\\mode\" \"$persist_dir\\mode_v1\"",
+        "    Rename-Item \"$persist_dir\\data\" \"$persist_dir\\data_v1\"",
+        "}"
+    ],
     "shortcuts": [
         [
-            "Netch.exe",
+            "Netch.App.exe",
             "Netch"
         ]
     ],
-    "notes": ".Net Runtime 6.0 is required",
+    "notes": [
+        "Version 2.0 has been refactored using WinUI 3 and .Net 10. To avoid compatibility issues,",
+        "we renamed your `data` and `mode` directories, you should manually migrate your old configuration from the `persist` directory.",
+        "For more details, please visit: https://github.com/netchx/netch/releases/tag/2.0.0",
+        "",
+        ".Net Runtime 10.0 is required"
+    ],
     "checkver": "github",
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/NetchX/Netch/releases/download/$version/Netch.7z"
+                "url": "https://github.com/netchx/netch/releases/download/$version/Netch-$version-winui-x64-framework-dependent.7z"
             }
-        },
-        "hash": {
-            "url": "https://github.com/NetchX/Netch/releases/tag/$version",
-            "regex": "<td align=\"left\">$basename</td>[\\r\\n]+<td align=\"left\">$sha256</td>"
         }
     }
 }
