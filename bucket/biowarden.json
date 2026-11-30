@@ -1,0 +1,42 @@
+{
+    "version": "0.1.7",
+    "description": "Biometric unlock for the Bitwarden browser extension on Windows, using Windows Hello to gate the account key",
+    "homepage": "https://github.com/windedge/biowarden",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/windedge/biowarden/releases/download/v0.1.7/biowarden-setup-0.1.7-amd64.exe#/dl.7z",
+            "hash": "4dbb69ac660598f7190284e3f5b8e86de25a6778391a859576d4488334744cfa"
+        }
+    },
+    "bin": "biowarden.exe",
+    "shortcuts": [
+        [
+            "biowarden.exe",
+            "Biowarden"
+        ]
+    ],
+    "pre_install": [
+        "Remove-Item \"$dir\\`$PLUGINSDIR\" -Recurse -Force -ErrorAction SilentlyContinue"
+    ],
+    "notes": [
+        "Biowarden registers itself as the native messaging host com.8bit.bitwarden for Chrome, Edge and Firefox on first launch. Close the browser completely after enabling 'Unlock with biometrics' in the extension, because browsers only read the host registration at startup.",
+        "The installer is unsigned, so the upstream setup shows a SmartScreen warning. This manifest extracts the payload directly and does not run the setup.",
+        "Settings live in HKCU\\Software\\biowarden, secrets in Windows Credential Manager (Biowarden/<userId>, Biowarden/Index, Biowarden/Session/<userId>, Biowarden/Proxy), and logs at %LOCALAPPDATA%\\biowarden\\host.log. These are outside the Scoop persist directory and are not removed on uninstall.",
+        "Set BIOWARDEN_LOG=debug for protocol-level log detail. Requires Windows 10 1709 or later with Windows Hello configured."
+    ],
+    "checkver": {
+        "github": "https://github.com/windedge/biowarden"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/windedge/biowarden/releases/download/v$version/biowarden-setup-$version-amd64.exe#/dl.7z"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt",
+            "find": "$basename"
+        }
+    }
+}

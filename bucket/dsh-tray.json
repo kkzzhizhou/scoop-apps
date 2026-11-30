@@ -1,0 +1,45 @@
+{
+    "##": "0.1.0 是 pre-release，/releases/latest 会 404，所以 checkver 直接读 releases 列表",
+    "version": "0.1.0",
+    "description": "Native Windows tray for the DeepSeek Harness (dsh) web service",
+    "homepage": "https://github.com/maboloshi/dsh-tray_rust",
+    "license": "MIT",
+    "notes": [
+        "需要 Node.js，以及已装好的 dsh（推荐用 dshvm 管理：npm install -g @dsh-so/dshvm）。",
+        "tray.yml 保存在 Scoop 的 persist 目录；不想开机自动启动 dsh、自动开浏览器，就改 dsh.auto_start / ui.open_on_start。"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/maboloshi/dsh-tray_rust/releases/download/v0.1.0/dsh-tray-v0.1.0-win-x64.zip",
+            "hash": "72f73430e736d638164d1bea016f603382a2c4c942dfeab75c84e04db65ff8da"
+        }
+    },
+    "bin": "dsh-tray.exe",
+    "shortcuts": [
+        [
+            "dsh-tray.exe",
+            "DSH Tray",
+            "",
+            "dsh-tray.ico"
+        ]
+    ],
+    "persist": "tray.yml",
+    "pre_uninstall": [
+        "if ($cmd -eq 'uninstall') {",
+        "    $registryKey = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'",
+        "    Remove-ItemProperty $registryKey -Name 'dsh-tray' -ErrorAction SilentlyContinue",
+        "}"
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/maboloshi/dsh-tray_rust/releases",
+        "jsonpath": "$[0].tag_name",
+        "regex": "v?([\\d.]+(?:-[\\w.]+)?)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/maboloshi/dsh-tray_rust/releases/download/v$version/dsh-tray-v$version-win-x64.zip"
+            }
+        }
+    }
+}

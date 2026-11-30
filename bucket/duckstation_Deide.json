@@ -15,12 +15,6 @@
                     "duckstation-qt-x64-ReleaseLTCG.exe",
                     "duckstation"
                 ]
-            ],
-            "shortcuts": [
-                [
-                    "duckstation-qt-x64-ReleaseLTCG.exe",
-                    "Playstation"
-                ]
             ]
         }
     },
@@ -39,7 +33,20 @@
         "create $settings -Type File -Content ('[Main]', 'SettingsVersion = 3', \"`n`n[AutoUpdater]\", 'CheckAtStartup = false')",
         "create $portable -Type File"
     ],
-    "pre_uninstall": "Copy-Item \"$dir\\settings.ini\" \"$persist_dir\" -ErrorAction SilentlyContinue -Force",
+    "post_install": [
+        "$shim = Join-Path (shimdir $global) 'duckstation.exe'",
+        "$exe  = Join-Path $dir 'duckstation-qt-x64-ReleaseLTCG.exe'",
+        "$lnk  = Join-Path (shortcut_folder $global) 'PlayStation.lnk'",
+        "$ws   = New-Object -ComObject WScript.Shell",
+        "$s    = $ws.CreateShortcut($lnk)",
+        "$s.TargetPath = $shim",
+        "$s.IconLocation = \"$exe,0\"",
+        "$s.Save()"
+    ],
+    "pre_uninstall": [
+        "Copy-Item \"$dir\\settings.ini\" \"$persist_dir\" -ErrorAction SilentlyContinue -Force",
+        "Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path (shortcut_folder $global) 'DuckStation.lnk')"
+    ],
     "persist": [
         "portable.txt",
         "settings.ini",

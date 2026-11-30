@@ -84,8 +84,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - ScoopInstaller/Sysinternals
 - hermanjustnu/scoop-emulators
 - couleur-tweak-tips/utils
-- borger/scoop-emulators
 - kiennq/scoop-misc
+- borger/scoop-emulators
 - cmontage/scoopbucket-third
 - ViCrack/scoop-bucket
 - akirco/aki-apps
@@ -156,8 +156,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - windedge/ladle-bucket
 - ShuguangSun/sgs-scoop-bucket
 - Locietta/sniffer
-- plutotree/scoop-bucket
 - wanstarge/scoopx
+- plutotree/scoop-bucket
 - younger-1/scoop-it
 - The-Simples/scoop-minecraft
 - jcwillox/scoop-python

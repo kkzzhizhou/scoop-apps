@@ -1,0 +1,55 @@
+{
+    "version": "0.1.0",
+    "description": "MeloX Windows 桌面版 - 使用 Kotlin + Compose Multiplatform 构建的 MeloX 跨平台迁移版",
+    "homepage": "https://github.com/MeloX-Third/MeloX-Windows",
+    "license": {
+        "identifier": "Unknown"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/MeloX-Third/MeloX-Windows/releases/download/v0.1.0/MeloX-Desktop-Windows.zip",
+            "hash": "531e56445fe09990fa40e971bf887698b5e22f429c7e25b38c0b0c7300b3627a"
+        }
+    },
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\.melox\" -Target \"$env:USERPROFILE\\.melox\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\.skiko\" -Target \"$env:USERPROFILE\\.skiko\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:USERPROFILE\\.melox\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:USERPROFILE\\.skiko\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": [
+        [
+            "MeloX-Desktop.exe",
+            "MeloX"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "MeloX-Desktop.exe",
+            "MeloX"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/MeloX-Third/MeloX-Windows/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/MeloX-Third/MeloX-Windows/releases/download/v$version/MeloX-Desktop-Windows.zip"
+            }
+        }
+    }
+}
