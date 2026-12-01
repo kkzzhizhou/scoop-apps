@@ -1,12 +1,12 @@
 {
-    "version": "1.4.283",
+    "version": "1.4.285",
     "description": "The next-gen IDE for working with a fleet of parallel agents.",
     "homepage": "https://onorca.dev",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/stablyai/orca/releases/download/v1.4.283/orca-windows-setup.exe#/dl.7z",
-            "hash": "sha512:d99ab3d993fb32d5282e7c098c6138cbfb2cf467da2551d66412c9e65dc149a9a0e8647d22313e47880941a04d0ac294dbc970fdd3205cbd5be53c39552975b3",
+            "url": "https://github.com/stablyai/orca/releases/download/v1.4.285/orca-windows-setup.exe#/dl.7z",
+            "hash": "sha512:2e92e1f0d22021259024ece777f0d6c212331fccc57f26134e47ad53d12c9295c82cfbab03beea816fe5c174cc2527f517c7c5919158c9a61f043b867fb892d0",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\`$R0\", \"$dir\\*.nsi\" -Recurse"
@@ -36,7 +36,7 @@
     "notes": [
         "本清单复制自 extras/orca-ide，目的是加入 portableProfile 便携化。",
         "Electron userData 默认是 %APPDATA%\\Orca；这里是 stablyai/orca，不是 Microsoft Orca。",
-        "便携化会把该目录映射到 Scoop persist；请用 scoop update orca-ide 更新，并尽量关闭应用内自动更新。"
+        "便携化会把该目录映射到 Scoop persist；%LOCALAPPDATA%\\orca-updater 是 resources/app-update.yml 指定的 electron-updater 缓存目录，已用指向 persist\\updater-blocker 的文件符号链接拦截应用内更新。请用 scoop update orca-ide 更新。"
     ],
     "post_install": [
         "#region scoop-portable-profile",
@@ -333,7 +333,8 @@
         "}",
         "#endregion",
         "Invoke-PortableMappings -Action Install -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
-        "    @{ Label = 'roaming'; Source = 'AppData/Orca'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' }",
+        "    @{ Label = 'roaming'; Source = 'AppData/Orca'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
+        "    @{ Label = 'updater'; Source = 'LocalAppData/orca-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ],
     "pre_uninstall": [
@@ -631,7 +632,8 @@
         "}",
         "#endregion",
         "Invoke-PortableMappings -Action Uninstall -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
-        "    @{ Label = 'roaming'; Source = 'AppData/Orca'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' }",
+        "    @{ Label = 'roaming'; Source = 'AppData/Orca'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
+        "    @{ Label = 'updater'; Source = 'LocalAppData/orca-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ]
 }

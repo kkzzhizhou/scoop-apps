@@ -1,0 +1,61 @@
+{
+    "version": "1.4.3",
+    "description": "A simple, experimental Nintendo Switch emulator (canary version)",
+    "homepage": "https://ryujinx.app/",
+    "license": {
+        "identifier": "MIT",
+        "url": "https://git.ryujinx.app/ryubing/ryujinx/raw/branch/master/LICENSE.txt"
+    },
+    "notes": [
+        "ATTENTION: Ryujinx requires Nintendo Switch firmware and a prod.keys file to function.",
+        "Learn more at https://git.ryujinx.app/ryubing/ryujinx/wiki/FAQ-&-Troubleshooting"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://git.ryujinx.app/ryubing/canary/releases/download/1.4.3/ryujinx-canary-1.4.3-win_x64.zip",
+            "hash": "7e8decc71a4f664ea6371a9bb4d9512393bf502741d1908acc00faf59dd1ec09"
+        },
+        "arm64": {
+            "url": "https://git.ryujinx.app/ryubing/canary/releases/download/1.4.3/ryujinx-canary-1.4.3-win_arm64.zip",
+            "hash": "f049865be458f47a9a352bc1f70b6a39a8500f007ee88f4fcf73f927577e276f"
+        }
+    },
+    "extract_dir": "publish",
+    "pre_install": [
+        "if (!(Test-Path \"$persist_dir\")) {",
+        "   New-item \"$persist_dir\\portable\" -ItemType Directory | Out-Null",
+        "   if (Test-Path \"$env:APPDATA\\Ryujinx\") {",
+        "       Write-host \"Migrating AppData...\" -ForegroundColor yellow",
+        "       Copy-Item -Path \"$env:APPDATA\\Ryujinx\\*\" -Destination \"$persist_dir\\portable\" -Recurse",
+        "       Remove-Item -Path \"$env:APPDATA\\Ryujinx\" -Recurse",
+        "   }",
+        "}"
+    ],
+    "bin": [
+        [
+            "Ryujinx.exe",
+            "ryujinx-canary"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "Ryujinx.exe",
+            "Ryujinx (canary)"
+        ]
+    ],
+    "persist": "portable",
+    "checkver": {
+        "url": "https://git.ryujinx.app/api/v1/repos/ryubing/canary/releases/latest",
+        "jsonpath": "$.tag_name"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://git.ryujinx.app/ryubing/canary/releases/download/$version/ryujinx-canary-$version-win_x64.zip"
+            },
+            "arm64": {
+                "url": "https://git.ryujinx.app/ryubing/canary/releases/download/$version/ryujinx-canary-$version-win_arm64.zip"
+            }
+        }
+    }
+}

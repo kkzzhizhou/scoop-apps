@@ -43,7 +43,7 @@
     "notes": [
         "本清单复制自 extras/paseo，目的是加入 portableProfile 便携化。",
         "数据目录是 %USERPROFILE%\\.paseo（服务器数据）和 Electron userData %APPDATA%\\Paseo。",
-        "便携化会把这两个目录映射到 Scoop persist；请用 scoop update paseo 更新，并尽量关闭应用内自动更新。"
+        "便携化会把这两个目录映射到 Scoop persist；%LOCALAPPDATA%\\@getpaseodesktop-updater 是 resources/app-update.yml 指定的 electron-updater 缓存目录，已用指向 persist\\updater-blocker 的文件符号链接拦截应用内更新。更新请用 scoop update paseo。"
     ],
     "post_install": [
         "#region scoop-portable-profile",
@@ -341,7 +341,8 @@
         "#endregion",
         "Invoke-PortableMappings -Action Install -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
         "    @{ Label = 'home'; Source = 'UserProfile/.paseo'; Target = \"$persist_dir/home\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
-        "    @{ Label = 'roaming'; Source = 'AppData/Paseo'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' }",
+        "    @{ Label = 'roaming'; Source = 'AppData/Paseo'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
+        "    @{ Label = 'updater'; Source = 'LocalAppData/@getpaseodesktop-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ],
     "pre_uninstall": [
@@ -640,7 +641,8 @@
         "#endregion",
         "Invoke-PortableMappings -Action Uninstall -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
         "    @{ Label = 'home'; Source = 'UserProfile/.paseo'; Target = \"$persist_dir/home\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
-        "    @{ Label = 'roaming'; Source = 'AppData/Paseo'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' }",
+        "    @{ Label = 'roaming'; Source = 'AppData/Paseo'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
+        "    @{ Label = 'updater'; Source = 'LocalAppData/@getpaseodesktop-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ]
 }

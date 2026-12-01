@@ -80,12 +80,12 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - KNOXDEV/wsl
 - ScoopInstaller/PHP
 - echoiron/echo-scoop
-- dodorz/scoop
 - ScoopInstaller/Sysinternals
+- dodorz/scoop
 - hermanjustnu/scoop-emulators
 - couleur-tweak-tips/utils
-- kiennq/scoop-misc
 - borger/scoop-emulators
+- kiennq/scoop-misc
 - cmontage/scoopbucket-third
 - ViCrack/scoop-bucket
 - akirco/aki-apps
@@ -102,8 +102,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - naderi/scoop-bucket
 - amorphobia/siku
 - jonz94/scoop-sarasa-nerd-fonts
-- WinApps-share/WinApps-bucket
 - NyaMisty/scoop_bucket_misty
+- WinApps-share/WinApps-bucket
 - Scoopforge/Extras-Plus
 - brian6932/dank-scoop
 - Small-Ku/turbo-bucket

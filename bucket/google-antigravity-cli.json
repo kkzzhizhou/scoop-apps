@@ -1,0 +1,72 @@
+{
+    "version": "1.5.21",
+    "description": "Antigravity CLI (agy) - command-line agent managed by Scoop for Cindy's Antigravity ACP plugin.",
+    "homepage": "https://antigravity.google/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://antigravity.google/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.21-6662629461196800/windows-x64/cli_windows_x64.exe",
+            "hash": "sha512:39731149b54eec4c838e4786edcf3461b33ab686a76485acae328b06f4fadf1c9f95b82c8f7711b7c00b14768e8b411a30ade029e432e89925fce5f1d8720e91"
+        }
+    },
+    "bin": [
+        [
+            "agy.cmd",
+            "agy"
+        ]
+    ],
+    "env_set": {
+        "AGY_CLI_DISABLE_AUTO_UPDATE": "true"
+    },
+    "portableProfile": {
+        "mappings": [
+            {
+                "label": "home",
+                "source": "UserProfile/.gemini/antigravity-cli",
+                "target": "$persist_dir/home/antigravity-cli",
+                "strategy": "symlink",
+                "ensureTarget": true
+            },
+            {
+                "label": "agy-install-blocker",
+                "source": "LocalAppData/agy/bin/agy.exe",
+                "target": "$persist_dir/agy-install-blocker",
+                "strategy": "symlink",
+                "ensureTarget": true,
+                "targetType": "file"
+            }
+        ],
+        "options": {
+            "log": true
+        }
+    },
+    "checkver": {
+        "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/windows_amd64.json",
+        "jsonpath": "$.url",
+        "regex": "(?<url>https://storage\\.googleapis\\.com/antigravity-public/antigravity-cli/(?<version>[\\d.]+)-\\d+/windows-x64/cli_windows_x64\\.exe)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "$matchUrl",
+                "hash": {
+                    "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/windows_amd64.json",
+                    "jsonpath": "$.sha512"
+                }
+            }
+        }
+    },
+    "pre_install": [
+        "@('@echo off','setlocal','if /I \"%~1\"==\"update\" (','  echo [agy] In-app update is blocked; use scoop update google-antigravity-cli.','  exit /b 1',')','\"%~dp0cli_windows_x64.exe\" %*','exit /b %ERRORLEVEL%') | Set-Content \"$dir\\agy.cmd\" -Encoding ASCII"
+    ],
+    "notes": [
+        "Scoop 包名是 google-antigravity-cli，命令别名仍是 agy，供 Cindy 的 Antigravity ACP 插件调用。",
+        "本清单从 Antigravity CLI 官方 manifest API 追版，由 Scoop 统一管理 agy，避免插件官方安装器自更新。",
+        "便携化把 %USERPROFILE%\\.gemini\\antigravity-cli 映射到 Scoop persist\\home\\antigravity-cli；不触碰 ~/.gemini/antigravity，避免与 IDE/App 清单争用。",
+        "%LOCALAPPDATA%\\agy\\bin\\agy.exe 是官方自装位置，已用指向 persist\\agy-install-blocker 的文件符号链接拦截。",
+        "agy update 子命令由清单包装拦截并提示改用 scoop update google-antigravity-cli，其他参数透传给真实 CLI；更新请用 scoop update google-antigravity-cli。"
+    ]
+}

@@ -1,5 +1,5 @@
 {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Always-on AI agents from xAI and Cursor that work autonomously across your tools and apps.",
     "homepage": "https://x.ai/bot",
     "license": {
@@ -8,16 +8,16 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://downloads.cursor.com/grokbot/stable/win32-x64/1.3.0/Grok_Bot_1.3.0_Setup.exe#/dl.7z",
-            "hash": "0a141fff67a43684e3a70469eb6d5b0455c40241eae34858d065061e7011f1b7",
+            "url": "https://downloads.cursor.com/grokbot/stable/win32-x64/1.4.0/Grok_Bot_1.4.0_Setup.exe#/dl.7z",
+            "hash": "985ea82eb14288056ce7327915c303a04248c2ec4fcd37384842059fbc7d7025",
             "pre_install": [
                 "$procs = @(Get-Process -Name 'Grok Bot' -ErrorAction SilentlyContinue); if ($procs.Count -gt 0) { throw 'Grok Bot is running. Quit it before install/update; Scoop will not stop the process.' }",
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\""
             ]
         },
         "arm64": {
-            "url": "https://downloads.cursor.com/grokbot/stable/win32-arm64/1.3.0/Grok_Bot_1.3.0_Setup.exe#/dl.7z",
-            "hash": "ffbf081608f7f55c43db7bec85bb3640a1a515ee6f5ebe33a1c1a441127b7cb8",
+            "url": "https://downloads.cursor.com/grokbot/stable/win32-arm64/1.4.0/Grok_Bot_1.4.0_Setup.exe#/dl.7z",
+            "hash": "98e1f8a2559c7fdeaeaafc24d38dcb4cd8b679e3f6cb94de2cde49b784376875",
             "pre_install": [
                 "$procs = @(Get-Process -Name 'Grok Bot' -ErrorAction SilentlyContinue); if ($procs.Count -gt 0) { throw 'Grok Bot is running. Quit it before install/update; Scoop will not stop the process.' }",
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-arm64.7z\" \"$dir\""
@@ -321,7 +321,8 @@
         "#endregion",
         "Invoke-PortableMappings -Action Install -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
         "    @{ Label = 'roaming'; Source = 'AppData/Grok Bot'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
-        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
+        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' },",
+        "    @{ Label = 'updater'; Source = 'LocalAppData/sand-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ],
     "shortcuts": [
@@ -351,6 +352,7 @@
         "更新请用 scoop update grok-bot，并在设置里关闭应用内自动更新。",
         "安装时，已有的 %APPDATA%\\Grok Bot 会按相对路径和文件大小核对后迁移到 persist\\roaming，原位置改名为 *.scoop-portable-backup。确认应用正常后可删除备份。",
         "%LOCALAPPDATA%\\Programs\\Grok Bot 会由指向 persist\\programs\\grok-bot-updater-blocker 的文件符号链接接管。该位置已有的真实目录会被当作旧 NSIS 更新树删除；它不是用户数据。",
+        "%LOCALAPPDATA%\\sand-updater 是 Grok Bot 内置更新器的安装包缓存（其中 installer.exe 的产品名为 Grok Bot），会由指向 persist\\updater-blocker 的文件符号链接接管；已有真实缓存目录会被当作更新缓存删除。更新请用 scoop update grok-bot。",
         "如果 AppData 仍是普通目录而 persist\\roaming 已有不同数据，安装会拒绝合并。",
         "普通卸载只移除本清单创建的符号链接；Scoop persist 和 *.scoop-portable-backup 备份保留。"
     ],
@@ -650,7 +652,8 @@
         "#endregion",
         "Invoke-PortableMappings -Action Uninstall -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
         "    @{ Label = 'roaming'; Source = 'AppData/Grok Bot'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
-        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
+        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' },",
+        "    @{ Label = 'updater'; Source = 'LocalAppData/sand-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ]
 }

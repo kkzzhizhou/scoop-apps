@@ -1,21 +1,21 @@
 {
-    "version": "2.02.2609250",
     "homepage": "https://developers.weixin.qq.com/miniprogram/dev/devtools/devtools.html",
+    "description": "The official devtool to develop and debug WeChat Mini Programs",
+    "version": "2.02.2611301",
     "license": "Freeware",
-    "description": "微信开发者工具",
-    "notes": "WeChat DevTool user data is stored under '%LocalAppData\\微信开发者工具' and is persisted via portableProfile mapping to '$persist_dir\\roaming'.",
     "architecture": {
         "64bit": {
-            "url": "https://servicewechat.com/wxa-dev-logic/download_redirect?type=x64&from=mpwiki&download_version=2022609250&version_type=1#/installer.exe",
-            "hash": "6af4acb487883f4335206171e13b9b42a27ba2b8434ee3fe83a5f43d5d49f9b8"
+            "url": "https://servicewechat.com/wxa-dev-logic/download_redirect?type=x64&from=mpwiki&version_type=1#/installer.exe",
+            "hash": "93695a4cb643e5d6c81c453b042c27e18d1c122f268732ec63cdc17639098e54"
+        },
+        "32bit": {
+            "url": "https://servicewechat.com/wxa-dev-logic/download_redirect?type=ia32&from=mpwiki&download_version=2012510290&version_type=1#/installer.exe",
+            "hash": ""
         }
     },
     "installer": {
         "script": [
-            "Expand-7zipArchive \"$dir\\installer.exe\" \"$dir\\app\" -Removal",
-            "@('$PLUGINSDIR') | ForEach-Object {",
-            "    Remove-Item \"$dir\\app\\$_\" -Recurse -Force",
-            "}"
+            "Expand-7zipArchive \"$dir\\installer.exe\" \"$dir\\app\" -Removal"
         ]
     },
     "shortcuts": [
@@ -24,16 +24,42 @@
             "微信开发者工具"
         ]
     ],
+    "portableProfile": {
+        "mappings": [
+            {
+                "label": "roaming",
+                "source": "LocalAppData/微信开发者工具",
+                "target": "$persist_dir/roaming",
+                "strategy": "symlink",
+                "ensureTarget": true
+            }
+        ],
+        "options": {
+            "log": true
+        }
+    },
     "checkver": {
-        "url": "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/t/Tencent/WeixinDevTools",
-        "regex": "([\\d\\.]+)\"[\\s}\\]]+$",
-        "useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"
+        "script": [
+            "$url = 'https://servicewechat.com/wxa-dev-logic/download_redirect?type=x64&from=mpwiki&version_type=1'",
+            "$request = [System.Net.HttpWebRequest]::Create($url)",
+            "$request.Method = 'HEAD'",
+            "$request.AllowAutoRedirect = $false",
+            "$response = $null",
+            "try {",
+            "    $response = $request.GetResponse()",
+            "    Write-Output $response.Headers['Location']",
+            "} finally {",
+            "    if ($response) { $response.Close() }",
+            "}"
+        ],
+        "regex": "wechat_devtools_([\\d.]+)_win32_"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://servicewechat.com/wxa-dev-logic/download_redirect?type=x64&from=mpwiki&download_version=$majorVersion$minorVersion$patchVersion$buildVersion&version_type=1#/installer.exe"
+                "url": "https://servicewechat.com/wxa-dev-logic/download_redirect?type=x64&from=mpwiki&version_type=1#/installer.exe"
             }
         }
-    }
+    },
+    "notes": "微信开发者工具的用户数据位于 '%LocalAppData\\微信开发者工具'，已通过 portableProfile 映射到 '$persist_dir\\roaming' 持久化。"
 }

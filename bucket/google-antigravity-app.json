@@ -1,0 +1,82 @@
+{
+    "version": "2.37.0",
+    "description": "Google Antigravity 的独立 agent 指挥中心桌面应用。",
+    "homepage": "https://antigravity.google/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://antigravity.google/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.37.0-6712985268387840/windows-x64/Antigravity-x64.exe#/dl.7z",
+            "hash": "0c39c2d75357323b744a3a1d3776c25155875bd591f81918d47f7d7f644ba849",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\" -Recurse -Force -ErrorAction SilentlyContinue"
+            ]
+        },
+        "arm64": {
+            "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.37.0-6712985268387840/windows-arm/Antigravity-arm64.exe#/dl.7z",
+            "hash": "506b3185b26f133228ed9dff6711af73d118881682410ce41b73aa9fdf3e045f",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-arm64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\" -Recurse -Force -ErrorAction SilentlyContinue"
+            ]
+        }
+    },
+    "shortcuts": [
+        [
+            "Antigravity.exe",
+            "Google Antigravity App"
+        ]
+    ],
+    "portableProfile": {
+        "mappings": [
+            {
+                "label": "updater",
+                "source": "LocalAppData/antigravity-updater",
+                "target": "$persist_dir/local/antigravity-updater",
+                "strategy": "symlink",
+                "ensureTarget": true,
+                "targetType": "file"
+            }
+        ],
+        "options": {
+            "log": true
+        }
+    },
+    "checkver": {
+        "script": [
+            "try {",
+            "  $page = Invoke-WebRequest -Uri 'https://antigravity.google/download/' -UseBasicParsing -TimeoutSec 30",
+            "  $x64 = [regex]::Match($page.Content, '<a [^>]*href=\"(?<url>https://storage\\.googleapis\\.com/antigravity-public/antigravity-hub/[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+/windows-x64/Antigravity-x64\\.exe)\"[^>]*data-download-type=\"hub windows\"[^>]*data-hub-platform=\"windows-x64\"')",
+            "  $arm64 = [regex]::Match($page.Content, '<a [^>]*href=\"(?<url>https://storage\\.googleapis\\.com/antigravity-public/antigravity-hub/[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+/windows-arm/Antigravity-arm64\\.exe)\"[^>]*data-download-type=\"hub windows\"[^>]*data-hub-platform=\"windows-arm64\"')",
+            "  if ($x64.Success -and $arm64.Success) {",
+            "    $x64Version = [regex]::Match($x64.Groups['url'].Value, '/antigravity-hub/(?<v>[0-9]+\\.[0-9]+\\.[0-9]+)-')",
+            "    $arm64Version = [regex]::Match($arm64.Groups['url'].Value, '/antigravity-hub/(?<v>[0-9]+\\.[0-9]+\\.[0-9]+)-')",
+            "    if ($x64Version.Success -and $arm64Version.Success -and $x64Version.Groups['v'].Value -eq $arm64Version.Groups['v'].Value) {",
+            "      Write-Output ($x64.Groups['url'].Value + \"`n\" + $arm64.Groups['url'].Value)",
+            "    }",
+            "  }",
+            "} catch {",
+            "}",
+            ""
+        ],
+        "regex": "(?<url>https://storage\\.googleapis\\.com/antigravity-public/antigravity-hub/(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-[0-9]+/windows-x64/Antigravity-x64\\.exe)[\\s\\S]*?(?<armurl>https://storage\\.googleapis\\.com/antigravity-public/antigravity-hub/[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+/windows-arm/Antigravity-arm64\\.exe)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "$matchUrl"
+            },
+            "arm64": {
+                "url": "$matchArmurl"
+            }
+        }
+    },
+    "notes": [
+        "Antigravity App 是独立的 agent 指挥中心桌面应用；Antigravity IDE 是单独的编辑器，本清单对应 App，IDE 请使用 google-antigravity。官方下载页：https://antigravity.google/download/ 。",
+        "更新请用 scoop update google-antigravity-app。本清单用 LocalAppData/antigravity-updater 文件阻挡应用内自动更新，不会保留更新器下载缓存。",
+        "App 的 %APPDATA%\\antigravity 与现有 IDE 清单映射的 %APPDATA%\\Antigravity 是同一路径，~/.gemini/antigravity 也与 IDE 旧数据重叠；为避免两个清单争用，本清单不映射数据目录，仅持久化更新拦截文件。"
+    ]
+}

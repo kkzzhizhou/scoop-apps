@@ -1,0 +1,53 @@
+{
+    "version": "1.7.7-20261124",
+    "description": "A lightweight, cross-platform remote desktop software with support for Web Client access | 一款支持 Web 客户端访问的轻量级跨平台远程桌面软件。",
+    "homepage": "https://www.crossdesk.cn/",
+    "license": {
+        "identifier": "LGPL-3.0 license",
+        "url": "https://github.com/kunkundi/crossdesk#LGPL-3.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/kunkundi/crossdesk/releases/download/v1.7.7-20261124/crossdesk-win-x64-v1.7.7-20261124.exe#/dl.7z",
+            "hash": "ab0caf80098b60decad517e05cbef8fa8ec0ae1f72539020692d36ee634b82ab",
+            "pre_install": [
+                "Move-Item \"$dir\\`$APPDATA\\CrossDesk\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\", \"$dir\\*.ico\" -Force -Recurse"
+            ]
+        }
+    },
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:LOCALAPPDATA\\CrossDesk\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\CrossDesk\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "crossdesk.exe",
+    "shortcuts": [
+        [
+            "crossdesk.exe",
+            "CrossDesk"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/kunkundi/crossdesk/releases/latest",
+        "jp": "$.assets[*].browser_download_url",
+        "regex": "/releases/download/v([\\w.-]+)/crossdesk-win"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/kunkundi/crossdesk/releases/download/v$version/crossdesk-win-x64-v$version.exe#/dl.7z"
+            }
+        }
+    }
+}
