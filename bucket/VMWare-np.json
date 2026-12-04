@@ -1,0 +1,69 @@
+{
+    "version": "26H1u1-25688693",
+    "description": "A desktop hypervisor for running multiple operating systems as virtual machines on a single PC.",
+    "homepage": "https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion",
+    "license": "Proprietary",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/201853910/VMwareWorkstation/releases/download/26H1/VMware-Workstation-Full-26H1u1-25688693.exe",
+            "hash": "3d775c3c2153600eef4642f95d519a514ba7e861400bda2598352bff792db473"
+        }
+    },
+    "pre_install": "if (-not (is_admin)) { abort 'VVMWare requires administrator privileges. Please run Scoop in an elevated terminal.' }",
+    "installer": {
+        "script": [
+            "$setup = Get-ChildItem -LiteralPath $dir -Filter 'VMware-Workstation-Full-*.exe' | Select-Object -First 1",
+            "if (!$setup) { abort 'VMware Workstation installer not found in the app directory.' }",
+            "Move-Item -LiteralPath $setup.FullName -Destination (Join-Path $dir 'installer.exe') -Force",
+            "$argLine = '/s /v\"/qn EULAS_AGREED=1 REBOOT=ReallySuppress AUTOSOFTWAREUPDATE=0 DESKTOP_SHORTCUT=0 STARTMENU_SHORTCUT=0 INSTALLDIR=\"\"' + $dir + '\"\" \"'",
+            "Start-Process -FilePath (Join-Path $dir 'installer.exe') -ArgumentList $argLine -WindowStyle Hidden -Wait"
+        ]
+    },
+    "pre_uninstall": "if (-not (is_admin)) { abort 'VVMWare requires administrator privileges. Please run Scoop in an elevated terminal.' }",
+    "uninstaller": {
+        "script": [
+            "$setup = Join-Path $dir 'installer.exe'",
+            "if (!(Test-Path -LiteralPath $setup)) { abort 'VMware Workstation installer not found; cannot uninstall cleanly.' }",
+            "$argLine = '/s /v\"/qn REMOVE=ALL REBOOT=ReallySuppress INSTALLDIR=\"\"' + $dir + '\"\" \"'",
+            "Start-Process -FilePath $setup -ArgumentList $argLine -WindowStyle Hidden -Wait",
+            "Write-Host \"`nPlease restart your computer to complete the removal of $app.\" -ForegroundColor Red"
+        ]
+    },
+    "bin": [
+        "vmware.exe",
+        "vmplayer.exe",
+        "vmrun.exe",
+        "vmware-vdiskmanager.exe"
+    ],
+    "shortcuts": [
+        [
+            "vmware.exe",
+            "VMware Workstation Pro"
+        ],
+        [
+            "vmplayer.exe",
+            "VMware Workstation Player"
+        ]
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/201853910/VMwareWorkstation/releases/latest",
+        "regex": "browser_download_url\": \"https://github\\.com/201853910/VMwareWorkstation/releases/download/(?<tag>[^/]+)/VMware-Workstation-Full-(?<version>[^\"]+)\\.exe",
+        "reverse": true
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/201853910/VMwareWorkstation/releases/download/$matchTag/VMware-Workstation-Full-$matchVersion.exe",
+                "hash": {
+                    "url": "https://api.github.com/repos/201853910/VMwareWorkstation/releases/latest",
+                    "regex": "\"name\": \"$basename\"[\\s\\S]*?\"digest\": \"sha256:([a-fA-F0-9]{64})\""
+                }
+            }
+        }
+    },
+    "notes": [
+        "VMware Workstation Pro is free for personal, educational and commercial use since version 17.6.2; no license key is required.",
+        "Non-portable package: it installs system services, drivers and virtual network adapters, so administrator privileges are required and a reboot may be needed after installation or removal.",
+        "Broadcom's official download requires a free account, so the installer is fetched from a public GitHub mirror of the official installer."
+    ]
+}

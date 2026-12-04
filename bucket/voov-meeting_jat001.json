@@ -1,0 +1,53 @@
+{
+    "autoupdate": {
+        "hash": {
+            "jsonpath": "$.info-list[0].md5",
+            "mode": "json",
+            "url": "https://voovmeeting.com/web-service/query-download-info?q=%5B%7B%22package-type%22:%22app%22,%22channel%22:%221410000197%22,%22platform%22:%22windows%22,%22decorators%22:%5B%22intl%22%5D%7D%5D&nonce=AAAAAAAAAAAAAAAA"
+        },
+        "url": "https://updatecdn.meeting.qq.com/$matchUrl#/dl.7z"
+    },
+    "checkver": {
+        "regex": "^(?<version>\\d+(?:\\.\\d+)+) https://updatecdn\\.meeting\\.qq\\.com/(?<url>\\S+)$",
+        "script": [
+            "$version = json_path $page '$.info-list[0].version' -single $true",
+            "$url = json_path $page '$.info-list[0].url' -single $true",
+            "\"$version $url\""
+        ],
+        "url": "https://voovmeeting.com/web-service/query-download-info?q=%5B%7B%22package-type%22:%22app%22,%22channel%22:%221410000197%22,%22platform%22:%22windows%22,%22decorators%22:%5B%22intl%22%5D%7D%5D&nonce=AAAAAAAAAAAAAAAA"
+    },
+    "description": "Backed by Tencent's years of experience in audiovisual communications, VooV Meeting provides one-stop cloud-based conferencing solutions.",
+    "hash": "md5:bd4e2cb58f0739cd65d94b6a3312350c",
+    "homepage": "https://voovmeeting.com",
+    "installer": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name ox) scripts/DoradoUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:APPDATA\\Tencent\\VooVMeeting\"",
+            "Remove-Module -Name DoradoUtils",
+            "Rename-Item -Path \"$dir\\`$_*\" -NewName \"$version\" -Force",
+            "Remove-Item \"$dir\\`$*\" -Recurse -Force -ErrorAction SilentlyContinue",
+            "Remove-Item \"$dir\\voovmeetingapp_new.exe\" -Force -ErrorAction SilentlyContinue",
+            "create_startmenu_shortcuts $manifest $original_dir $global $architecture",
+            "$manifest.shortcuts = @()"
+        ]
+    },
+    "license": {
+        "identifier": "Freeware",
+        "url": "https://voovmeeting.com/df/en/service-agreement.html"
+    },
+    "shortcuts": [
+        [
+            "voovmeetingapp.exe",
+            "VooV Meeting"
+        ]
+    ],
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name ox) scripts/DoradoUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Tencent\\VooVMeeting\"",
+            "Remove-Module -Name DoradoUtils"
+        ]
+    },
+    "url": "https://updatecdn.meeting.qq.com/cos/bd4e2cb58f0739cd65d94b6a3312350c/VooVMeeting_1410000197_3.43.1.510.publish.exe#/dl.7z",
+    "version": "3.43.1.510"
+}

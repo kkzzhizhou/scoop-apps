@@ -1,0 +1,47 @@
+{
+    "version": "6.0.6",
+    "description": "World of Warcraft addon updater.",
+    "homepage": "https://raider.io/addon",
+    "license": {
+        "identifier": "Freeware",
+        "url": "https://raider.io/terms-of-use"
+    },
+    "url": "https://github.com/RaiderIO/raiderio-client-builds/releases/download/v6.0.6/RaiderIO_Client_Setup.exe#/dl.7z",
+    "hash": "ec5baad3505b65d7b5f951328a521653dcf53693d613ec1b8318a4506328bd8c",
+    "extract_dir": "$PLUGINSDIR",
+    "installer": {
+        "script": [
+            "Remove-Item \"$dir\\*\" -Exclude 'app-64.7z'",
+            "Expand-7zipArchive \"$dir\\app-64.7z\" \"$dir\" -Removal"
+        ]
+    },
+    "post_install": [
+        "ensure \"$persist_dir\" | Out-Null",
+        "$targetPath = \"$env:AppData\\RaiderIO\"",
+        "$linkType = (Get-Item -Path \"$targetPath\" -ErrorAction SilentlyContinue).LinkType",
+        "if (Test-Path \"$targetPath\") {",
+        "    if ($linkType -eq 'Junction') {",
+        "        Remove-Item -Path \"$targetPath\" -Force",
+        "    } else {",
+        "        Get-ChildItem -Path \"$targetPath\" -Force | Move-Item -Destination $persist_dir -Force",
+        "        Remove-Item -Path \"$targetPath\" -Force -Recurse",
+        "    }",
+        "}",
+        "New-Item \"$targetPath\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+    ],
+    "uninstaller": {
+        "script": "Remove-Item -Path \"$env:AppData\\RaiderIO\" -Force -Recurse -ErrorAction SilentlyContinue"
+    },
+    "shortcuts": [
+        [
+            "RaiderIO.exe",
+            "RaiderIO Client"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/RaiderIO/raiderio-client-builds"
+    },
+    "autoupdate": {
+        "url": "https://github.com/RaiderIO/raiderio-client-builds/releases/download/v$version/RaiderIO_Client_Setup.exe#/dl.7z"
+    }
+}

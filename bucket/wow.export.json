@@ -1,0 +1,40 @@
+{
+    "version": "0.2.21",
+    "description": "Export toolkit for World of Warcraft.",
+    "homepage": "https://www.kruithne.net/wow.export",
+    "license": {
+        "identifier": "MIT",
+        "url": "https://github.com/Kruithne/wow.export/blob/main/LICENSE"
+    },
+    "url": "https://github.com/Kruithne/wow.export/releases/download/0.2.21/portable-wow-export-win-x64-0.2.21.zip",
+    "hash": "a8a8ed40bbbba437672f16b75ed2505a74b4174f80e59316a67864196b20416d",
+    "post_install": [
+        "ensure \"$persist_dir\" | Out-Null",
+        "$targetPath = \"$env:LocalAppData\\wow.export\"",
+        "$linkType = (Get-Item -Path \"$targetPath\" -ErrorAction SilentlyContinue).LinkType",
+        "if (Test-Path \"$targetPath\") {",
+        "    if ($linkType -eq 'Junction') {",
+        "        Remove-Item -Path \"$targetPath\" -Force",
+        "    } else {",
+        "        Get-ChildItem -Path \"$targetPath\" -Force | Move-Item -Destination $persist_dir -Force",
+        "        Remove-Item -Path \"$targetPath\" -Force -Recurse",
+        "    }",
+        "}",
+        "New-Item \"$targetPath\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+    ],
+    "uninstaller": {
+        "script": "Remove-Item -Path \"$env:LocalAppData\\wow.export\" -Force -Recurse -ErrorAction SilentlyContinue"
+    },
+    "shortcuts": [
+        [
+            "wow.export.exe",
+            "wow.export"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/Kruithne/wow.export"
+    },
+    "autoupdate": {
+        "url": "https://github.com/Kruithne/wow.export/releases/download/$version/portable-wow-export-win-x64-$version.zip"
+    }
+}

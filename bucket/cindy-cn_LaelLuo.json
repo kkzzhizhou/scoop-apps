@@ -1,12 +1,12 @@
 {
-    "version": "0.1.153",
+    "version": "0.1.155",
     "description": "An open-source, out-of-the-box AI agent. Cross-device sessions stay on the original machine.",
     "homepage": "https://cindy.app",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/makecindy/cindy/releases/download/v0.1.153/cindy-0.1.153-win32-x64-cn.exe#/dl.7z",
-            "hash": "255e9a3021e8e922ba0f49b1711e44d4949550ba8c661c7f126738daf13c04c4",
+            "url": "https://github.com/makecindy/cindy/releases/download/v0.1.155/cindy-0.1.155-win32-x64-cn.exe#/dl.7z",
+            "hash": "1ed051a3811a3a724c425cae0c64e08e574888ea1d520d1b63510fc6630702d8",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$*\", \"$dir\\*.nsi\" -Recurse -ErrorAction SilentlyContinue"
@@ -21,10 +21,11 @@
     ],
     "notes": [
         "这是 Cindy 中国区（cn）构建，默认连接官方中国区云服务。国际区账号请安装 cindy。",
-        "不要与 cindy（国际版）同时安装，以免快捷方式和数据目录冲突。",
+        "不要与 cindy（国际版）冲突：中国区版 Electron userData 与国际版共享内置技能目录，见下方说明。",
         "跨设备续接、记忆和 Skills 同步依赖官方账号；选择 Skip Sign-In 时这些服务端能力不可用。",
         "应用内更新暂不拦截；请用 scoop update cindy-cn 更新。",
-        "中国区版 Electron userData 是 %APPDATA%\\Cindy，其中 shared-system-skills 含应用自建的 .active 链接。便携化会把整个 userData 映射到 Scoop persist，.active 链接随同进入 persist；不要与 cindy 同时安装。",
+        "中国区版 Electron userData 是 %APPDATA%\\Cindy，其中 shared-system-skills 含应用自建的 .active 链接；便携化把整个 userData 映射到共享 persist\\cindy-shared\\roaming，.active 链接随同进入 persist。国际版 cindy 的共享内置技能也在此目录，两版可同时安装。",
+        "卸载任一版本时共享链接会保留（另一版仍在用）；两版都不用时可手动删除 persist\\cindy-shared 目录。",
         "应用内显示“更新已就绪”时请用 scoop update cindy-cn 升级。"
     ],
     "checkver": {
@@ -42,9 +43,13 @@
             {
                 "label": "roaming",
                 "source": "AppData/Cindy",
-                "target": "$persist_dir/roaming",
+                "target": "$persist_dir/../cindy-shared/roaming",
                 "strategy": "symlink",
-                "ensureTarget": true
+                "ensureTarget": true,
+                "sharedWith": [
+                    "cindy",
+                    "cindy-cn"
+                ]
             }
         ]
     }

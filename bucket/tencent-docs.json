@@ -1,38 +1,43 @@
 {
-    "##": "腾讯文档",
-    "version": "3.10.1",
-    "description": "[腾讯文档] 支持多人在线编辑Word、Excel和PPT文档",
-    "homepage": "https://docs.qq.com",
-    "license": "Freeware",
-    "url": "https://desktop.docs.qq.com/Installer/30001/3.10.1/TencentDocs-x86_64.exe#/dl.7z",
-    "hash": "1bc3d74a65e2d16c84ca1862739cd8b1b87b7db3b55adeb9f11a0dd7a8774a3f",
     "architecture": {
-        "64bit": {
-            "pre_install": "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\""
-        },
         "32bit": {
-            "pre_install": "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-32.7z\" \"$dir\""
+            "installer": {
+                "script": [
+                    "Remove-Item \"$dir\\*\" -Exclude 'app-32.7z'",
+                    "Expand-7zipArchive \"$dir\\app-32.7z\" \"$dir\" -Removal"
+                ]
+            }
+        },
+        "64bit": {
+            "installer": {
+                "script": [
+                    "Remove-Item \"$dir\\*\" -Exclude 'app-64.7z'",
+                    "Expand-7zipArchive \"$dir\\app-64.7z\" \"$dir\" -Removal"
+                ]
+            }
         }
     },
-    "post_install": "Remove-Item \"$dir\\`$*\" -Force -Recurse",
+    "autoupdate": {
+        "url": "https://docs.qq.com/api/package/get?channel_id=30001&version_id=latest&package_name=TencentDocs-x86_64.exe#/dl.7z"
+    },
+    "checkver": {
+        "regex": "/([\\d.]+)/TencentDocs-x86_64\\.exe",
+        "script": "(Invoke-WebRequest -Uri 'https://docs.qq.com/api/package/get?channel_id=30001&version_id=latest&package_name=TencentDocs-x86_64.exe' -MaximumRedirection 0 -SkipHttpErrorCheck -ErrorAction:SilentlyContinue).Headers.Location"
+    },
+    "description": "Tencent Docs (腾讯文档) supports multiple people editing Word, Excel and PPT documents online.",
+    "extract_dir": "$PLUGINSDIR",
+    "hash": "7a14ef3376b7912551d73b61d2de8521ac6179455bc60525a9aed4e1fbb7c93b",
+    "homepage": "https://docs.qq.com",
+    "license": {
+        "identifier": "Freeware",
+        "url": "https://docs.qq.com/doc/p/41c65c813fe78d2f262bf35b825c214f0f459bfe"
+    },
     "shortcuts": [
         [
             "TencentDocs.exe",
             "Tencent Docs"
-        ],
-        [
-            "TencentDocs.exe",
-            "腾讯文档"
         ]
     ],
-    "checkver": {
-        "script": [
-            "$url='https://docs.qq.com/api/package/get?channel_id=30001&version_id=latest&package_name=TencentDocs-x86_64.exe'",
-            "try {Invoke-WebRequest -Uri $url -MaximumRedirection 0 } catch {$_.Exception.Response.Headers.Location.AbsoluteUri}"
-        ],
-        "regex": "/(\\d+\\.\\d+\\.\\d+)/"
-    },
-    "autoupdate": {
-        "url": "https://desktop.docs.qq.com/Installer/30001/$version/TencentDocs-x86_64.exe#/dl.7z"
-    }
+    "url": "https://docs.qq.com/api/package/get?channel_id=30001&version_id=latest&package_name=TencentDocs-x86_64.exe#/dl.7z",
+    "version": "3.13.5"
 }

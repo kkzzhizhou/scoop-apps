@@ -1,0 +1,56 @@
+{
+    "version": "4214",
+    "description": "A sophisticated text editor for code, markup and prose. (Dev veriosn)",
+    "homepage": "https://www.sublimetext.com",
+    "license": {
+        "identifier": "Shareware",
+        "url": "https://www.sublimetext.com/eula"
+    },
+    "notes": "Add Sublime Text as a context menu option by running: \"reg import '$dir\\install-context.reg'\"",
+    "architecture": {
+        "64bit": {
+            "url": [
+                "https://download.sublimetext.com/sublime_text_build_4214_x64.zip",
+                "https://raw.githubusercontent.com/jat001/scoop-ox/master/scripts/sublime-text/install-context.reg",
+                "https://raw.githubusercontent.com/jat001/scoop-ox/master/scripts/sublime-text/uninstall-context.reg"
+            ],
+            "hash": [
+                "313b5afb17e3cf9a376eb761a1eebd0c213a35208eec0099246a17fe642b9568",
+                "61b19e2538c419368118efbc6b7dd6662e15b8c51a47b037fc1573fddc23fb38",
+                "2ad7330b66a1908bdacfac86536a342dc39116994e8325bed432d997b5e2d350"
+            ]
+        }
+    },
+    "post_install": [
+        "$file = \"$dir\\install-context.reg\"",
+        "if (Test-Path $file) {",
+        "    $sublimepath = \"$dir\\sublime_text.exe\".Replace('\\', '\\\\')",
+        "    $content = (Get-Content $file).Replace('$sublime', $sublimepath)",
+        "    if ($global) { $content = $content.Replace('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE') }",
+        "    Set-Content $file $content -Encoding Ascii -Force",
+        "}",
+        "$file = \"$dir\\uninstall-context.reg\"",
+        "if ((Test-Path $file) -and $global) {",
+        "    (Get-Content $file).Replace('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE') | Set-Content -Path $file -Encoding Ascii -Force",
+        "}"
+    ],
+    "bin": "subl.exe",
+    "shortcuts": [
+        [
+            "sublime_text.exe",
+            "Sublime Text Dev"
+        ]
+    ],
+    "persist": "Data",
+    "checkver": {
+        "url": "https://www.sublimetext.com/updates/4/dev_update_check",
+        "jsonpath": "$.latest_version"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://download.sublimetext.com/sublime_text_build_$version_x64.zip"
+            }
+        }
+    }
+}

@@ -1,22 +1,25 @@
 {
-    "version": "0.4.11",
+    "version": "3.1.1",
     "description": "Cloud music player based on NetEase Player, featuring more elegant UI",
     "homepage": "https://music.qier222.com/",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/qier222/YesPlayMusic/releases/download/v0.4.11/YesPlayMusic-0.4.11.exe#/dl.7z",
-            "hash": "b06917123a50682ff4279ff99066a14a74cd4946173e99dc1c287028549392ee"
+            "url": "https://github.com/qier222/YesPlayMusic/releases/download/v3.1.1/YesPlayMusic-3.1.1-windows-x64-setup.exe",
+            "hash": "d143eed3c446f08b6effa8755195e426be7bf1626652641ec4e6fbae8b3db1a6"
+        },
+        "arm64": {
+            "url": "https://github.com/qier222/YesPlayMusic/releases/download/v3.1.1/YesPlayMusic-3.1.1-windows-arm64-setup.exe",
+            "hash": "054bce07916a57d4f9c95e75953c670e4b9683a35828f6c5a598242535881852"
         }
     },
-    "pre_install": [
-        "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\" | Out-Null",
-        "Remove-Item \"$dir\\`$PLUGINSDIR\" -Force -Recurse"
-    ],
+    "innosetup": true,
     "installer": {
         "script": [
-            "ensure \"$persist_dir\" | Out-Null",
-            "New-Item \"$env:APPDATA\\yesplaymusic\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:APPDATA\\YesPlayMusic\"",
+            "Remove-Module -Name AppsUtils"
         ]
     },
     "uninstaller": {
@@ -29,14 +32,17 @@
         ]
     ],
     "checkver": {
-        "github": "https://api.github.com/repos/qier222/YesPlayMusic/releases",
-        "jsonpath": "$[*].assets[*].browser_download_url",
-        "regex": "/releases/download/v([\\d.-]+)/(?<file>YesPlayMusic(?:.|-)([\\d.]+)\\.exe)"
+        "github": "https://api.github.com/repos/qier222/YesPlayMusic/releases/latest",
+        "jp": "$.tag_name",
+        "regex": "v([\\d.]+)"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/qier222/YesPlayMusic/releases/download/v$version/$matchFile#/dl.7z"
+                "url": "https://github.com/qier222/YesPlayMusic/releases/download/v$version/YesPlayMusic-$version-windows-x64-setup.exe"
+            },
+            "arm64": {
+                "url": "https://github.com/qier222/YesPlayMusic/releases/download/v$version/YesPlayMusic-$version-windows-arm64-setup.exe"
             }
         }
     }

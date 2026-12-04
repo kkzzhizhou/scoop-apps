@@ -1,0 +1,117 @@
+{
+    "architecture": {
+        "64bit": {
+            "url": "https://appapi.cc.163.com/v1/teamchannelpkg/get_channel_download_link#/download.json"
+        }
+    },
+    "autoupdate": {
+        "notes": "Installer SHA-256: $matchSha256"
+    },
+    "checkver": {
+        "script": [
+            "$response = $page | ConvertFrom-Json -ErrorAction Stop",
+            "$release = $response.data",
+            "if ($response.code -ne 0 -or !$release.x64_version -or !$release.x64_download_link) {",
+            "    return",
+            "}",
+            "if (!$ForceUpdate -and (!$Update -or $release.x64_version -eq $expected_ver)) {",
+            "    return $release.x64_version",
+            "}",
+            "ensure $cachedir | Out-Null",
+            "$archive = Join-Path $cachedir \"$app.$([guid]::NewGuid()).download\"",
+            "try {",
+            "    Invoke-WebRequest -Uri $release.x64_download_link -OutFile $archive -UseBasicParsing -ErrorAction Stop",
+            "    $sha256 = (Get-FileHash -LiteralPath $archive -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()",
+            "    $cacheKey = \"$($json.checkver.url)#/$sha256.7z\"",
+            "    $cached = cache_path $app $release.x64_version $cacheKey",
+            "    Move-Item -LiteralPath $archive -Destination $cached -Force -ErrorAction Stop",
+            "    \"$($release.x64_version) $sha256\"",
+            "} finally {",
+            "    Remove-Item -LiteralPath $archive -ErrorAction SilentlyContinue",
+            "}"
+        ],
+        "regex": "^(?<version>\\d+(?:\\.\\d+)+)(?: (?<sha256>[a-f0-9]{64}))?$",
+        "url": "https://appapi.cc.163.com/v1/teamchannelpkg/get_channel_download_link"
+    },
+    "description": "网易DD，原有爱插件。",
+    "homepage": "https://dd.163.com",
+    "license": {
+        "identifier": "Freeware",
+        "url": "https://dd.163.com/policy/privacy"
+    },
+    "notes": "Installer SHA-256: f65353b59da50345801a6e2138f8d3856854d2d63f42e55afaac667af24bc730",
+    "pre_install": [
+        "if ($manifest.notes -notmatch '^Installer SHA-256: ([a-f0-9]{64})$') {",
+        "    throw 'NetEase DD installer SHA-256 is missing from the manifest.'",
+        "}",
+        "$expectedHash = $Matches[1].ToLowerInvariant()",
+        "$cacheKey = \"$($manifest.checkver.url)#/$expectedHash.7z\"",
+        "$cached = cache_path $app $version $cacheKey",
+        "$archive = Join-Path $dir 'dl.7z'",
+        "$stagedCache = $null",
+        "try {",
+        "    $cacheHit = $false",
+        "    if ($use_cache -and (Test-Path -LiteralPath $cached -PathType Leaf)) {",
+        "        Copy-Item -LiteralPath $cached -Destination $archive -Force -ErrorAction Stop",
+        "        $cacheHit = (Get-FileHash -LiteralPath $archive -Algorithm SHA256 -ErrorAction Stop).Hash -eq $expectedHash",
+        "        if ($cacheHit) { Write-Host 'Loading NetEase DD installer from cache.' }",
+        "    }",
+        "    if (!$cacheHit) {",
+        "        $response = Invoke-RestMethod -Uri $manifest.checkver.url -UseBasicParsing -ErrorAction Stop",
+        "        $release = $response.data",
+        "        if ($response.code -ne 0 -or $release.x64_version -ne $version -or !$release.x64_download_link) {",
+        "            throw \"NetEase DD API did not return a download link for version $version.\"",
+        "        }",
+        "        Invoke-WebRequest -Uri $release.x64_download_link -OutFile $archive -UseBasicParsing -ErrorAction Stop",
+        "        if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256 -ErrorAction Stop).Hash -ne $expectedHash) {",
+        "            throw 'NetEase DD installer SHA-256 mismatch.'",
+        "        }",
+        "        if ($use_cache) {",
+        "            ensure $cachedir | Out-Null",
+        "            $stagedCache = \"$cached.$([guid]::NewGuid()).download\"",
+        "            Copy-Item -LiteralPath $archive -Destination $stagedCache -ErrorAction Stop",
+        "            Move-Item -LiteralPath $stagedCache -Destination $cached -Force -ErrorAction Stop",
+        "        }",
+        "    }",
+        "    Expand-7zipArchive -Path $archive -DestinationPath $dir",
+        "} finally {",
+        "    Remove-Item -LiteralPath $archive -ErrorAction SilentlyContinue",
+        "    if ($stagedCache) { Remove-Item -LiteralPath $stagedCache -ErrorAction SilentlyContinue }",
+        "}",
+        "Remove-Item -LiteralPath (Join-Path $dir 'download.json')",
+        "$legacyLink = Get-Item -LiteralPath \"$env:LocalAppData\\NeteaseDD\" -Force -ErrorAction SilentlyContinue",
+        "if ($legacyLink.LinkType -eq 'Junction' -and (Split-Path -Parent $legacyLink.Target.TrimEnd('\\')) -eq (Split-Path -Parent $dir)) {",
+        "    [System.IO.Directory]::Delete($legacyLink.FullName)",
+        "}"
+    ],
+    "post_install": [
+        "Remove-Item \"$dir\\`$*\" -Recurse -Force -ErrorAction SilentlyContinue",
+        "ensure \"$persist_dir\" | Out-Null",
+        "$targetPath = \"$env:AppData\\CCVoiceHub\"",
+        "$linkType = (Get-Item -Path \"$targetPath\" -ErrorAction SilentlyContinue).LinkType",
+        "if (Test-Path \"$targetPath\") {",
+        "    if ($linkType -eq 'Junction') {",
+        "        Remove-Item -Path \"$targetPath\" -Force",
+        "    } else {",
+        "        Get-ChildItem -Path \"$targetPath\" -Force | Move-Item -Destination $persist_dir -Force",
+        "        Remove-Item -Path \"$targetPath\" -Force -Recurse",
+        "    }",
+        "}",
+        "New-Item \"$targetPath\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+    ],
+    "uninstaller": {
+        "script": [
+            "$voiceLink = Get-Item -LiteralPath \"$env:AppData\\CCVoiceHub\" -Force -ErrorAction SilentlyContinue",
+            "if ($voiceLink.LinkType -eq 'Junction' -and $voiceLink.Target.TrimEnd('\\') -eq $persist_dir) {",
+            "    [System.IO.Directory]::Delete($voiceLink.FullName)",
+            "}"
+        ]
+    },
+    "shortcuts": [
+        [
+            "Start.exe",
+            "网易DD"
+        ]
+    ],
+    "version": "1.1.31"
+}

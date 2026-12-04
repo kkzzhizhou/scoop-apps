@@ -1,0 +1,44 @@
+{
+    "autoupdate": {
+        "url": "https://dl.kookapp.cn/$matchUrl#/dl.7z"
+    },
+    "checkver": {
+        "regex": "^(?<version>\\d+(?:\\.\\d+)+) https://dl\\.kookapp\\.cn/(?<url>\\S+)$",
+        "script": [
+            "$version = json_path $page '$.number' -single $true",
+            "$url = json_path $page '$.url' -single $true",
+            "\"$version $url\""
+        ],
+        "url": "https://www.kookapp.cn/api/v2/updates/latest-version?platform=windows"
+    },
+    "description": "A useful voice communication tool.",
+    "extract_to": "tmp",
+    "hash": "c617429348b8cb96b7beb984d14a9cc99424bd89d2241032493f5e03d81ab4ec",
+    "homepage": "https://www.kookapp.cn",
+    "license": {
+        "identifier": "Freeware",
+        "url": "https://www.kookapp.cn/protocol.html"
+    },
+    "persist": "User Data",
+    "post_install": [
+        "Remove-Item \"$dir\\tmp\" -ErrorAction SilentlyContinue -Recurse -Force",
+        "if (-not (Test-Path \"$dir\\User Data\\*\") -and (Test-Path \"$env:AppData\\kook\")) {",
+        "    info '[Portable Mode]: Copying user data...'",
+        "    ensure \"$dir\\User Data\" | Out-Null",
+        "    Copy-Item \"$env:AppData\\kook\\*\" \"$dir\\User Data\" -Recurse -Force -ErrorAction SilentlyContinue",
+        "}"
+    ],
+    "pre_install": [
+        "Expand-7zipArchive \"$dir\\tmp\\`$1\\SquirrelTemp\\app.7z\" \"$dir\"",
+        "Expand-Archive \"$dir\\KOOK-$version-full.nupkg\" \"$dir\""
+    ],
+    "shortcuts": [
+        [
+            "lib\\net45\\KOOK.exe",
+            "KOOK",
+            "--user-data-dir=\"$dir\\User Data\""
+        ]
+    ],
+    "url": "https://dl.kookapp.cn/assets/release/html_pc/kook_3429/Kook_PC_Setup_v0.113.3.0_b2ZmaWNpYWwuc2l0ZS4uLi5wYw==.exe?auth_key=1796346646-23d9bdd21d5bf94cee8ebe9c31b23b03-1k5xy74z0-01a9f6c55cc9397c7c7cd9c6e998b79a#/dl.7z",
+    "version": "0.113.3"
+}

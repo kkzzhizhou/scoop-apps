@@ -7,11 +7,41 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/scriptscat/sctl/releases/download/v0.4.1/sctl-0.4.1-windows-x86_64.zip",
-            "hash": "663e271ae6d3c3e0fcee9d42e534542d2710c961692ea9ab7a411d5c1e9cebc7"
+            "hash": "663e271ae6d3c3e0fcee9d42e534542d2710c961692ea9ab7a411d5c1e9cebc7",
+            "extract_dir": "sctl-0.4.1-windows-x86_64"
         }
     },
-    "extract_dir": "sctl-0.4.1-windows-x86_64",
     "bin": "sctl.exe",
+    "pre_uninstall": [
+        "if ($cmd -ne 'update') { return }",
+        "# 'service status' reports daemon reachability, which also includes a manually started 'sctl serve'.",
+        "try { $task = Get-ScheduledTask -TaskPath '\\' -TaskName 'sctl' -ErrorAction Stop } catch {",
+        "    if ($_.FullyQualifiedErrorId -like 'CmdletizationQuery_NotFound*') { return }",
+        "    throw",
+        "}",
+        "if ($task.State -ne 'Running' -or -not $task.Settings.Enabled -or $task.Actions.Count -ne 1) { return }",
+        "$action = $task.Actions[0]",
+        "$appDirectory = Split-Path -Parent $dir",
+        "if ($action.Execute -notin \"$appDirectory\\current\\sctl.exe\", \"$appDirectory\\$old_version\\sctl.exe\") { return }",
+        "# Keep the registered global options verbatim, including quoting around data directories with spaces.",
+        "if ($action.Arguments -notmatch '^(?<options>(?:.*\\s)?)serve\\s+--service\\s*$') { throw 'Unrecognized sctl task arguments; service left running.' }",
+        "$installArguments = $Matches.options + 'service install'",
+        "$stop = Start-Process -FilePath \"$dir\\sctl.exe\" -ArgumentList 'service stop' -NoNewWindow -Wait -PassThru -ErrorAction Stop",
+        "if ($stop.ExitCode -ne 0) { throw \"sctl service stop failed (exit $($stop.ExitCode)); update aborted.\" }",
+        "# Scoop keeps this object for this update only; a later install must never inherit a restart request.",
+        "$old_manifest | Add-Member -NotePropertyName SctlServiceInstallArguments -NotePropertyValue $installArguments"
+    ],
+    "pre_install": [
+        "# Upgrading from a manifest without the stop hook: the new binary can still stop the old task.",
+        "if ($cmd -eq 'update' -and $old_manifest.bin -eq 'sctl.exe' -and -not $old_manifest.pre_uninstall) {",
+        "    Invoke-HookScript -HookType 'pre_uninstall' -Manifest $manifest -Arch $architecture",
+        "}"
+    ],
+    "post_install": [
+        "if ($cmd -ne 'update' -or -not $old_manifest.SctlServiceInstallArguments) { return }",
+        "$installation = Start-Process -FilePath \"$dir\\sctl.exe\" -ArgumentList $old_manifest.SctlServiceInstallArguments -NoNewWindow -Wait -PassThru -ErrorAction Stop",
+        "if ($installation.ExitCode -ne 0) { throw \"sctl service install failed (exit $($installation.ExitCode)); check 'sctl service status'.\" }"
+    ],
     "checkver": {
         "github": "https://github.com/scriptscat/sctl"
     },
