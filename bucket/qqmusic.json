@@ -1,25 +1,35 @@
 {
-    "version": "2261",
-    "homepage": "https://y.qq.com/",
-    "license": "Freeware",
-    "url": "https://sw.pcmgr.qq.com/ded05b0d903766ba6a8b57f9a59170ac/6a9a40b0/spcmgr/download/QQMusic_Setup_2261.exe#/dl.7z",
-    "hash": "2459e2c771e2d996a96b1b7505bc624d13d4de8c9f7bc5d6c338ab5f50ddb35c",
+    "version": "22.81.0.0",
+    "description": "一款带有精彩音乐推荐功能的播放器",
+    "homepage": "https://y.qq.com",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "http://y.qq.com/y/static/tips/service_tips.html"
+    },
+    "url": "https://webcdn.m.qq.com/spcmgr/download/QQMusic22.81.3831.1106_txgjhz.exe#/dl.7z",
+    "hash": "c762819b26bd42b259ec4ec47b9470260a3d5a92d909c5ca59d68638c453501e",
     "post_install": "Copy-Item \"$dir\\QQMusic.tpc\" \"$dir\\instok\"",
     "shortcuts": [
         [
             "QQMusic.exe",
-            "QQMusic"
+            "QQ音乐"
+        ],
+        [
+            "QQMusic.exe",
+            "QQ Music"
         ]
     ],
     "checkver": {
         "script": [
-            "$res = Invoke-WebRequest -UseBasicParsing -Uri 'https://luban.m.qq.com/api/public/software-manager/softwareProxy' -Body 'cmdid=3318&jprxReq%5Breq%5D%5Bsoft_id_list%5D%5B%5D=10' -Method 'POST'",
-            "Write-Output $res.Content"
+            "$res = Invoke-WebRequest -UseBasicParsing -Uri 'https://luban.m.qq.com/api/public/software-manager/softwareProxy' -Body 'cmdid=3318&jprxReq[req][soft_id_list]=10' -Method 'POST'",
+            "$content = $res.Content | ConvertFrom-Json",
+            "$verName = $content.resp.soft_list[0].ver_name",
+            "$fileName = $content.resp.soft_list[0].file_name",
+            "Write-Output \"$verName|$fileName\""
         ],
-        "jsonpath": "$.resp.soft_list[0].download_https_url",
-        "regex": "//(?<url>.+)/QQMusic_Setup_(\\d+)\\.exe"
+        "regex": "(?<version>[\\d.]+)\\|(?<id>.*)"
     },
     "autoupdate": {
-        "url": "https://$matchUrl/QQMusic_Setup_$version.exe#/dl.7z"
+        "url": "https://webcdn.m.qq.com/spcmgr/download/$matchId#/dl.7z"
     }
 }

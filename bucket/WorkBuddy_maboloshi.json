@@ -1,15 +1,19 @@
 {
-    "version": "5.11.3.43806934",
-    "description": "腾讯云代码助手推出的 AI Agent 办公工具，可自主规划并交付多模态复杂任务结果。",
-    "homepage": "https://www.codebuddy.cn/work/",
+    "version": "5.12.3.45538627",
+    "description": "腾讯出品的全场景 AI 办公工作台。",
+    "homepage": "https://www.workbuddy.cn/",
     "license": "Proprietary",
     "architecture": {
         "64bit": {
-            "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.11.3.43806934-ecace0f7.exe#/dl.7z",
-            "hash": "2fd40059eea2f9a2d641c675a66f2476d71b49d9eb32f19db8c318768133b56b",
+            "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.12.3.45538627-ecf7b820.exe#/dl.7z",
+            "hash": "490454c9449a89bc65c183e782145d745a498bea862f5fd9c704a5d6795de160",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
-                "Remove-Item -Path \"$dir\\`$*\" -Recurse"
+                "Remove-Item -Path \"$dir\\`$*\" -Recurse",
+                "# 新安装包把主程序放在 versions\\<版本>\\ 下，根目录的 WorkBuddy.exe 是依赖 WorkBuddyUpdateService 服务的启动器，Scoop 下启动即退出；将版本目录固定为 app 并直接运行主程序",
+                "$appDir = Get-ChildItem \"$dir\\versions\" -Directory | Select-Object -First 1",
+                "Move-Item -Path $appDir.FullName -Destination \"$dir\\app\"",
+                "Remove-Item -Path \"$dir\\versions\" -Recurse"
             ]
         }
     },
@@ -43,7 +47,7 @@
     ],
     "shortcuts": [
         [
-            "WorkBuddy.exe",
+            "app\\WorkBuddy-app.exe",
             "WorkBuddy",
             "--force-device-scale-factor=1.5"
         ]
@@ -54,23 +58,16 @@
         "Remove-Item -Path $link -Force -Recurse -ErrorAction SilentlyContinue"
     ],
     "checkver": {
-        "script": [
-            "$prefix = 'https://raw.githubusercontent.com/SpecterShell/Dumplings/main/Tasks/Tencent.WorkBuddy'",
-            "$stateYamlUrl = $prefix + '/State.yaml'",
-            "$stateContent = (Invoke-WebRequest -Uri $stateYamlUrl -UseBasicParsing).Content",
-            "$logFileUrl = \"$prefix/$stateContent\"",
-            "$logContent = Invoke-RestMethod -Uri $logFileUrl -UseBasicParsing",
-            "Write-Output $logContent"
-        ],
-        "regex": "Version:\\s*(?<version>\\S+)[\\s\\S]+?InstallerUrl:\\s*\\S+/(?<name>[^/\\s]+)"
+        "url": "https://www.codebuddy.cn/v2/update?platform=workbuddy-win32-x64-user",
+        "regex": "WorkBuddy-win32-x64-user-(?<version>\\d+(?:\\.\\d+)+)-(?<sha>[0-9a-f]+).exe"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/$matchName#/dl.7z",
+                "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-$version-$matchSha.exe#/dl.7z",
                 "hash": {
-                    "url": "https://raw.githubusercontent.com/microsoft/winget-pkgs/master/manifests/t/Tencent/WorkBuddy/$majorVersion.$minorVersion.$patchVersion/Tencent.WorkBuddy.installer.yaml",
-                    "regex": "InstallerSha256:\\s+([a-fA-F0-9]{64})"
+                    "url": "https://www.codebuddy.cn/v2/update?platform=workbuddy-win32-x64-user",
+                    "jsonpath": "$.sha256hash"
                 }
             }
         }

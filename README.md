@@ -84,7 +84,6 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - dodorz/scoop
 - hermanjustnu/scoop-emulators
 - couleur-tweak-tips/utils
-- kiennq/scoop-misc
 - borger/scoop-emulators
 - cmontage/scoopbucket-third
 - ViCrack/scoop-bucket

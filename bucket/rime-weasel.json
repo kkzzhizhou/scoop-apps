@@ -1,11 +1,11 @@
 {
-    "version": "0.14.3",
+    "version": "0.17.4.5",
     "description": "【小狼毫】Rime for Windows",
     "homepage": "https://rime.im/",
     "license": "GPL-3.0",
     "depends": "sudo",
     "url": [
-        "https://github.com/rime/weasel/releases/download/0.14.3/weasel-0.14.3.0-installer.exe#/dl.7z",
+        "https://github.com/rime/weasel/releases/download/latest/weasel-0.17.4.5.c127fa7-installer.exe#/dl.7z",
         "https://raw.githubusercontent.com/rime/weasel/master/output/install.bat",
         "https://raw.githubusercontent.com/rime/weasel/master/output/uninstall.bat",
         "https://raw.githubusercontent.com/rime/weasel/master/output/stop_service.bat",
@@ -18,10 +18,10 @@
         "https://raw.githubusercontent.com/SayCV/scoop-cvp/main/scripts/rime-weasel/start_WeaselServer.cmd"
     ],
     "hash": [
-        "de63dc2ef45d5b094a239fc704051270f3185bf9e883132532b7e17d2fdaf81b"
+        "cc3c79d8ec4863937fe0f3d5043a7d53857d9272c4e23db9d69de82121dfc0a9"
     ],
     "pre_install": [
-        "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\Uninstall.exe\" -Force -Recurse",
+        "Remove-Item \"$dir\\`$PLUGINSDIR\" -Force -Recurse",
         "if (-not (Test-Path \"$dir\\WeaselSetupx64.exe\")) { cmd.exe /c mklink /h \"$dir\\WeaselSetupx64.exe\" \"$dir\\WeaselSetup.exe\" }",
         "'install-weasel.reg', 'uninstall-weasel.reg' | ForEach-Object {",
         "    $rime_user_dir = \"$persist_dir\\AppData\".Replace('\\', '\\\\').Replace('/', '\\\\')",
@@ -34,18 +34,23 @@
         "Copy-Item \"$dir\\default.custom.yaml\" \"$persist_dir\\AppData\\default.custom.yaml\"",
         "Copy-Item \"$dir\\weasel.custom.yaml\" \"$persist_dir\\AppData\\weasel.custom.yaml\"",
         "#sudo cmd.exe /c \"$dir\\install.bat\"",
-        "Write-Host \":: stopping service from an older version.\"", "Invoke-ExternalCommand -FilePath \"$dir\\WeaselServer.exe\" -ArgumentList '/q' | Out-Null",
-        "Write-Host \":: configuring preset input schemas...\"",  "Invoke-ExternalCommand -FilePath \"$dir\\WeaselDeployer.exe\" -ArgumentList '/install' | Out-Null",
-        "Write-Host \":: registering Weasel IME to your system.\"", "Invoke-ExternalCommand -FilePath \"$dir\\WeaselSetup.exe\" -ArgumentList '/s' -RunAs | Out-Null",
-        "sudo New-ItemProperty -Path \"HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" -Name \"WeaselServer\" -Value \"$dir\\start_WeaselServer.cmd\" -ErrorAction Ignore | Out-Null",
+        "Write-Host \":: stopping service from an older version.\"",
+        "Invoke-ExternalCommand -FilePath \"$dir\\WeaselServer.exe\" -ArgumentList '/q' | Out-Null",
+        "Write-Host \":: configuring preset input schemas...\"",
+        "Invoke-ExternalCommand -FilePath \"$dir\\WeaselDeployer.exe\" -ArgumentList '/install' | Out-Null",
+        "Write-Host \":: registering Weasel IME to your system.\"",
+        "Invoke-ExternalCommand -FilePath \"$dir\\WeaselSetup.exe\" -ArgumentList '/s' -RunAs | Out-Null",
+        "sudo powershell -c New-ItemProperty -Path \"HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" -Name \"WeaselServer\" -Value \"$dir\\start_WeaselServer.cmd\" -ErrorAction Ignore | Out-Null",
         "Start-Process \"$dir\\WeaselServer.exe\"",
         "Write-Host \":: installed.\""
     ],
     "uninstaller": {
         "script": [
-            "sudo Remove-ItemProperty -Path \"HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" -Name \"WeaselServer\" -ErrorAction Ignore | Out-Null",
-            "Write-Host \":: stopping service.\"", "Invoke-ExternalCommand -FilePath \"$dir\\WeaselServer.exe\" -ArgumentList '/q' | Out-Null",
-            "Write-Host \":: uninstalling Weasel ime.\"", "Invoke-ExternalCommand -FilePath \"$dir\\WeaselSetup.exe\" -ArgumentList '/u' -RunAs | Out-Null",
+            "sudo powershell -c Remove-ItemProperty -Path \"HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" -Name \"WeaselServer\" -ErrorAction Ignore | Out-Null",
+            "Write-Host \":: stopping service.\"",
+            "Invoke-ExternalCommand -FilePath \"$dir\\WeaselServer.exe\" -ArgumentList '/q' | Out-Null",
+            "Write-Host \":: uninstalling Weasel ime.\"",
+            "Invoke-ExternalCommand -FilePath \"$dir\\WeaselSetup.exe\" -ArgumentList '/u' -RunAs | Out-Null",
             "#sudo cmd.exe /c \"$dir\\uninstall.bat\"",
             "sudo Remove-Item HKCU:\\Software\\Rime -Recurse -Force",
             "Write-Host \":: uninstalled.\""
@@ -63,7 +68,8 @@
         ],
         [
             "WeaselServer.exe",
-            "【小狼毫】 程序文件夹", "/weaseldir"
+            "【小狼毫】 程序文件夹",
+            "/weaseldir"
         ],
         [
             "WeaselDeployer.exe",
@@ -71,19 +77,23 @@
         ],
         [
             "WeaselDeployer.exe",
-            "【小狼毫】 用户词典管理", "/dict"
+            "【小狼毫】 用户词典管理",
+            "/dict"
         ],
         [
             "WeaselServer.exe",
-            "【小狼毫】 用户词典管理", "/userdir"
+            "【小狼毫】 用户词典管理",
+            "/userdir"
         ],
         [
             "WeaselDeployer.exe",
-            "【小狼毫】 用户资料同步", "/sync"
+            "【小狼毫】 用户资料同步",
+            "/sync"
         ],
         [
             "WeaselDeployer.exe",
-            "【小狼毫】 重新部署", "/deploy"
+            "【小狼毫】 重新部署",
+            "/deploy"
         ],
         [
             "WeaselServer.exe",

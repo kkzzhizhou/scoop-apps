@@ -1,40 +1,64 @@
 {
-    "version": "4.3.0",
+    "version": "1.22.0.80749",
     "description": "Tool for UGREEN Nas",
-    "homepage": "https://www.ugnas.com/download",
+    "homepage": "https://www.ugnas.com/download/",
     "license": "Unlicensed",
     "notes": [
         "ugreen-nas",
         "Windows desktop application",
-        "",
-        ""
+        "官网下载地址为签名临时链接（约 10 分钟有效），无法写死；installer.script 会调用官网 API 动态获取签名链接、版本校验值并下载真实安装包。",
+        "checkver 会自动跟随官网 Windows x64 最新版本；如需更新运行 scoop update ugreen-nas。"
     ],
-    "url": "https://ugreen.oss-cn-shenzhen.aliyuncs.com/ugreen/windows/V4.3.0/UGREEN_Nas_v4.3.0.7964_release.exe#/dl.7z",
-    "hash": "15266e5f22b8f07c6bf56d7908b53e765c868eab80da4b3f4e375ab49323fd42",
+    "url": [
+        "https://github.com/excitoon/empty/releases/download/empty-1.0.7/empty-1.0.7.zip"
+    ],
+    "hash": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
     "installer": {
         "script": [
-            "Remove-Item \"$dir\\Uninstall 绿联云.exe\" -Force",
-            "Expand-7ZipArchive \"$dir\\`$PLUGINSDIR\\app-32.7z\" \"$dir\" -Removal",
-            "Remove-Item \"$dir\\`$PLUGINSDIR\" -Force -Recurse"
+            "# 从官网 API 实时获取 Windows x64 最新版信息（id / md5 / 签名下载地址），不写死版本号",
+            "$api = Invoke-RestMethod -Uri 'https://api.ugnas.com/api/system/v3/sa/apk'",
+            "$app = $api.data.appSoftVers | Where-Object { $_.appNo -eq 'com.ugreenNasPro.win' -and $_.clientBit -eq 2 } | Select-Object -First 1",
+            "if (!$app) { throw 'Failed to find Windows x64 build from UGREEN API' }",
+            "$link = Invoke-RestMethod -Uri $app.pkgUrl",
+            "$dlUrl = $link.data.linkData.tempUrl",
+            "if (!$dlUrl) { throw 'Failed to get signed download URL from UGREEN API' }",
+            "",
+            "# 下载真实安装包到缓存目录，用官网 API 提供的 md5 校验（随版本自动变化）",
+            "$pkg = Join-Path $dir 'ugreen-nas-pkg.exe'",
+            "Invoke-WebRequest -Uri $dlUrl -OutFile $pkg -UseBasicParsing",
+            "if ((Get-FileHash $pkg -Algorithm MD5).Hash.ToLower() -ne $app.md5.ToLower()) { throw \"MD5 mismatch: downloaded package does not match UGREEN API md5 for $($app.verName)\" }",
+            "",
+            "# 从 NSIS 安装包中解出内置归档（x64 包为 app-64.7z）",
+            "Expand-7ZipArchive $pkg $dir -Removal",
+            "Expand-7ZipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\" -Removal",
+            "",
+            "# 清理 NSIS 临时目录",
+            "Remove-Item \"$dir\\`$PLUGINSDIR\" -Force -Recurse -ErrorAction SilentlyContinue",
+            "Remove-Item \"$dir\\`$R0\" -Force -Recurse -ErrorAction SilentlyContinue"
         ]
+    },
+    "checkver": {
+        "script": [
+            "$api = Invoke-RestMethod -Uri 'https://api.ugnas.com/api/system/v3/sa/apk'",
+            "$app = $api.data.appSoftVers | Where-Object { $_.appNo -eq 'com.ugreenNasPro.win' -and $_.clientBit -eq 2 } | Select-Object -First 1",
+            "if (!$app) { throw 'Failed to find Windows x64 build from UGREEN API' }",
+            "$app.verName -replace '^v',''"
+        ],
+        "regex": "^([\\d.]+)$"
+    },
+    "autoupdate": {
+        "version": "$1"
     },
     "bin": [
         [
-            "绿联云.exe",
+            "UGREEN NAS.exe",
             "ugnas"
         ]
     ],
     "shortcuts": [
         [
-            "绿联云.exe",
+            "UGREEN NAS.exe",
             "绿联云"
         ]
-    ],
-    "checkver": {
-        "url": "https://www.ugnas.com/download",
-        "regex": "UGREEN_Nas_v([\\d.]+)\\.(?<builder>[\\d]+)_release.exe"
-    },
-    "autoupdate": {
-        "url": "https://ugreen.oss-cn-shenzhen.aliyuncs.com/ugreen/windows/V$version/UGREEN_Nas_v$version.$matchBuilder_release.exe#/dl.7z"
-    }
+    ]
 }

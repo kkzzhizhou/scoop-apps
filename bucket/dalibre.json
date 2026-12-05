@@ -1,46 +1,68 @@
 {
     "version": "0.8.0",
-    "description": "A lightweight Calibre alternative",
+    "description": "A calm, fast e-book manager that opens the calibre library you already have",
     "homepage": "https://dalibre.randynamic.org",
-    "license": "Proprietary",
+    "license": "GPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/djyde/dalibre/releases/download/v0.8.0/dalibre-setup-0.8.0-amd64.exe#/dl.7z",
-            "hash": "87981b279ece649889682e263f583eb80736c6e7b0e846b7e2ac48306540319e"
+            "url": "https://github.com/djyde/dalibre/releases/download/v0.8.0/dalibre-0.8.0-windows-amd64.tar.gz",
+            "hash": "4e1333da1bf81d42c66f5d2cf898f4b57b88ba0ac45b3cc7ea3e2c7050273af3"
         },
         "arm64": {
-            "url": "https://github.com/djyde/dalibre/releases/download/v0.8.0/dalibre-setup-0.8.0-arm64.exe#/dl.7z",
-            "hash": "73f246e263e9c49cd0923dfef67df5ed61c34527c4a898777a322126d0842697"
+            "url": "https://github.com/djyde/dalibre/releases/download/v0.8.0/dalibre-0.8.0-windows-arm64.tar.gz",
+            "hash": "f939f9f4569348a86b48def027bdb95b689b79ec254ad95942142594942f84e0"
         }
     },
-    "pre_install": "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Recurse -Force -ErrorAction SilentlyContinue",
-    "bin": "Dalibre.exe",
     "shortcuts": [
         [
             "Dalibre.exe",
             "Dalibre"
         ]
     ],
-    "notes": [
-        "Dalibre keeps its settings in %APPDATA%\\Dalibre\\settings.json, cover thumbnails in %LOCALAPPDATA%\\Dalibre\\thumbs, and installed plugins in %APPDATA%\\Dalibre\\plugins. These live outside the Scoop directory and are not managed by Scoop.",
-        "Set DALIBRE_PLUGINS to load plugins from another folder, and DALIBRE_LIBRARY to open a specific calibre library at startup.",
-        "Dalibre updates itself from its own GitHub releases, which can conflict with 'scoop update'. Disable automatic update checks in Settings if you prefer Scoop to manage versions."
+    "persist_external": [
+        [
+            "$env:AppData\\Dalibre",
+            "data",
+            "directory"
+        ],
+        [
+            "$env:LocalAppData\\Dalibre",
+            "cache",
+            "directory"
+        ]
     ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall"
+    ],
+    "notes": "Dalibre updates itself inside its install folder: turn off automatic updates in Settings > General and run 'scoop update dalibre'",
     "checkver": {
         "github": "https://github.com/djyde/dalibre"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/djyde/dalibre/releases/download/v$version/dalibre-setup-$version-amd64.exe#/dl.7z"
+                "url": "https://github.com/djyde/dalibre/releases/download/v$version/dalibre-$version-windows-amd64.tar.gz",
+                "hash": {
+                    "url": "https://api.github.com/repos/djyde/dalibre/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='dalibre-$version-windows-amd64.tar.gz')].digest"
+                }
             },
             "arm64": {
-                "url": "https://github.com/djyde/dalibre/releases/download/v$version/dalibre-setup-$version-arm64.exe#/dl.7z"
+                "url": "https://github.com/djyde/dalibre/releases/download/v$version/dalibre-$version-windows-arm64.tar.gz",
+                "hash": {
+                    "url": "https://api.github.com/repos/djyde/dalibre/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='dalibre-$version-windows-arm64.tar.gz')].digest"
+                }
             }
-        },
-        "hash": {
-            "url": "$baseurl/SHA256SUMS",
-            "find": "$basename"
         }
     }
 }

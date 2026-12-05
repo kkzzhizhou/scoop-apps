@@ -1,34 +1,45 @@
 {
-    "##": "see https://github.com/ScoopInstaller/Scoop/issues/5215 for the 'do_dl' bug",
+    "##": "Amazon serves the installer through a short-lived presigned S3 URL, so the download endpoint is resolved during install/checkver instead of using a direct file URL.",
     "version": "1.1.1.260",
     "description": "Send Files to kindle easily",
     "homepage": "https://www.amazon.com/sendtokindle/pc",
     "license": "Freeware",
-    "url": "https://s3.amazonaws.com/sendtokindle/SendToKindleForPC-installer.exe",
-    "hash": "9f828e94884ed1aa2c7634183783538ef5e493402f3c9f6a97f690f47bd045b3",
+    "depends": "extras/vcredist2022",
+    "url": "https://www.amazon.com/sendtokindle/download/pc#/download.json",
     "installer": {
-        "script": "Expand-7ZipArchive \"$dir\\SendToKindleForPC-installer.exe\""
+        "script": [
+            "$ProgressPreference = 'SilentlyContinue'",
+            "$download = Get-Content \"$dir\\download.json\" -Raw | ConvertFrom-Json",
+            "$installer = \"$dir\\SendToKindleForPC-installer.exe\"",
+            "Invoke-WebRequest -Uri $download.downloadUrl -OutFile $installer -UseBasicParsing",
+            "$signature = Get-AuthenticodeSignature $installer",
+            "if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Amazon') {",
+            "    throw 'SendToKindle installer has an invalid or unexpected signature.'",
+            "}",
+            "Expand-7ZipArchive $installer",
+            "Remove-Item $installer -Force"
+        ]
     },
-    "post_install": "Remove-Item \"$dir\\SendToKindleForPC-installer.exe\" -Force",
+    "post_install": "Remove-Item \"$dir\\download.json\" -Force",
     "bin": "SendToKindle.exe",
     "shortcuts": [
         [
-            "sendtokindle.exe",
+            "SendToKindle.exe",
             "SendToKindle"
         ]
     ],
     "checkver": {
         "script": [
-            "$dl_url = 'https://s3.amazonaws.com/sendtokindle/SendToKindleForPC-installer.exe'",
-            "$dl = cache_path 'SendToKindle' 'unknown' $dl_url",
-            "$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest $dl_url -OutFile $dl | Out-Null",
+            "$dl_url = (Invoke-RestMethod 'https://www.amazon.com/sendtokindle/download/pc').downloadUrl",
+            "$dl = cache_path 'SendToKindle' 'unknown' 'https://www.amazon.com/sendtokindle/download/pc'",
+            "$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest $dl_url -OutFile $dl -UseBasicParsing | Out-Null",
             "$version = (Get-Item $dl).VersionInfo.ProductVersion",
-            "Move-Item -Force $dl -Destination (cache_path 'SendToKindle' $version $dl_url)",
+            "Remove-Item $dl -Force",
             "return $version"
         ],
         "regex": "(.+)"
     },
     "autoupdate": {
-        "url": "https://s3.amazonaws.com/sendtokindle/SendToKindleForPC-installer.exe"
+        "url": "https://www.amazon.com/sendtokindle/download/pc#/download.json"
     }
 }
