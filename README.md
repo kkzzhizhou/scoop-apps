@@ -61,8 +61,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - ScoopInstaller/Games
 - ScoopInstaller/Java
 - ScoopInstaller/Versions
-- TheRandomLabs/Scoop-Spotify
 - borger/scoop-galaxy-integrations
+- TheRandomLabs/Scoop-Spotify
 - TheCjw/scoop-retools
 - ScoopInstaller/Nirsoft
 - kodybrown/scoop-nirsoft
@@ -85,6 +85,7 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - hermanjustnu/scoop-emulators
 - couleur-tweak-tips/utils
 - borger/scoop-emulators
+- kiennq/scoop-misc
 - cmontage/scoopbucket-third
 - ViCrack/scoop-bucket
 - akirco/aki-apps
@@ -92,8 +93,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - charmbracelet/scoop-bucket
 - TheRandomLabs/Scoop-Bucket
 - everyx/scoop-bucket
-- DoveBoy/Apps
 - hu3rror/scoop-muggle
+- DoveBoy/Apps
 - EFLKumo/jam
 - zhoujin7/tomato
 - wzv5/ScoopBucket

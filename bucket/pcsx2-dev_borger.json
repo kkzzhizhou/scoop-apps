@@ -1,55 +1,49 @@
 {
-    "version": "2.9.211",
-    "description": "A feature rich FOSS PlayStation 2 emulator (development version)",
+    "version": "2.9.217",
+    "description": "Sony PlayStation 2 emulator",
     "homepage": "https://pcsx2.net/",
     "license": {
-        "identifier": "GPL-3.0-or-later",
+        "identifier": "GPL-3.0",
         "url": "https://github.com/PCSX2/pcsx2/blob/master/COPYING.GPLv3"
     },
     "notes": [
         "ATTENTION: PCSX2 requires a dump of the PS2 BIOS to function.",
         "Place the BIOS file in $persist_dir\\bios",
-        "Learn more at https://pcsx2.net/docs/setup/bios"
+        "Learn more at https://wiki.pcsx2.net/Setting_up_Windows_version#BIOS"
     ],
     "suggest": {
         "Microsoft Visual C++ Runtime 2022": "extras/vcredist2022"
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/PCSX2/pcsx2/releases/download/v2.9.211/pcsx2-v2.9.211-windows-x64-Qt.7z",
-            "hash": "991c515af0af856a22bab1b7fcbd2811e1f7b402f36913cb7992eea6617f9112"
+            "url": "https://github.com/PCSX2/pcsx2/releases/download/v2.9.217/pcsx2-v2.9.217-windows-x64-Qt.7z",
+            "hash": "dfef5f1a5bb8d36d2e10ae799d9df9d3c918ec65a580950cb756ddff5d817bfc"
         }
     },
     "pre_install": [
         "if (!(Test-Path \"$persist_dir\")) {",
         "   New-Item \"$persist_dir\" -ItemType Directory | Out-Null",
         "   if (Test-Path \"$env:USERPROFILE\\Documents\\PCSX2\") {",
-        "       Write-Host \"Migrating AppData...\" -ForegroundColor yellow",
+        "       Write-host \"Migrating AppData...\" -ForegroundColor yellow",
         "       Copy-Item -Path \"$env:USERPROFILE\\Documents\\PCSX2\\*\" -Destination \"$persist_dir\" -Recurse",
-        "       New-Item \"$persist_dir\\inis\\PCSX2.ini\" -Force -Value (((Get-Content \"$persist_dir\\inis\\PCSX2.ini\" -Encoding utf8) -notmatch '^CheckAtStartup') + '[AutoUpdater]', 'CheckAtStartup = false' | Out-String) | Out-Null",
         "       Remove-Item -Path \"$env:USERPROFILE\\Documents\\PCSX2\" -Recurse",
-        "   } else {",
-        "       New-Item \"$persist_dir\\inis\" -ItemType Directory | Out-Null",
-        "       '[UI]', 'SettingsVersion = 1', 'SetupWizardIncomplete = true', '[AutoUpdater]', 'CheckAtStartup = false' | Set-Content \"$persist_dir\\inis\\PCSX2.ini\"",
+        "   }",
+        "   if (!(Test-Path \"$persist_dir\\inis\\PCSX2.ini\")) {",
+        "       New-item \"$persist_dir\\inis\" -ItemType Directory | Out-Null",
+        "       '[AutoUpdater]', 'CheckAtStartup = false' | Set-Content \"$persist_dir\\inis\\PCSX2.ini\"",
         "   }",
         "}"
     ],
-    "post_install": "New-Item \"$dir\\portable.ini\" -ItemType File | Out-Null",
-    "bin": [
-        [
-            "pcsx2-qt.exe",
-            "pcsx2-dev"
-        ]
-    ],
+    "post_install": "Set-Content -Value $null -Path \"$dir\\portable.ini\"",
     "shortcuts": [
         [
             "pcsx2-qt.exe",
-            "PCSX2 (Development)"
+            "Sony PlayStation 2 [ps2][pcsx2] (dev)"
         ]
     ],
     "persist": [
         "bios",
-        "cache",
+        "cheats_ws",
         "cheats",
         "covers",
         "gamesettings",
@@ -57,14 +51,12 @@
         "inputprofiles",
         "logs",
         "memcards",
-        "patches",
         "snaps",
         "sstates",
-        "textures",
-        "videos"
+        "textures"
     ],
     "checkver": {
-        "github": "https://api.github.com/repos/PCSX2/pcsx2/releases",
+        "url": "https://api.github.com/repos/PCSX2/pcsx2/releases?per_page=1",
         "jsonpath": "$[?(@.prerelease == true)].tag_name",
         "regex": "v([\\d.]+)"
     },
