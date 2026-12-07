@@ -16,6 +16,12 @@
     "bin": "ln.exe",
     "checkver": {
         "url": "https://schinagl.priv.at/nt/ln/ln.html",
+        "script": [
+            "$curl = (Get-Command curl.exe -ErrorAction SilentlyContinue).Source",
+            "if (-not $curl) { $curl = Join-Path $env:windir 'System32\\curl.exe' }",
+            "$html = if ($curl -and (Test-Path -LiteralPath $curl)) { & $curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 60 'https://schinagl.priv.at/nt/ln/ln.html' 2>$null } else { (Invoke-WebRequest 'https://schinagl.priv.at/nt/ln/ln.html' -UseBasicParsing).Content }",
+            "$html | Out-String"
+        ],
         "regex": ">Last Updated .+ Version ([\\d.]+)<"
     },
     "autoupdate": {
