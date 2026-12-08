@@ -1,0 +1,48 @@
+{
+    "version": "0.2.6",
+    "description": "Run macOS applications on the Windows desktop with a background virtual machine.",
+    "homepage": "https://github.com/mxhm11cr/WSM",
+    "license": "Apache-2.0",
+    "notes": [
+        "WSM installs per user to its own location outside Scoop. The macOS runtime is downloaded separately during WSM setup.",
+        "Save your work and stop the macOS runtime in WSM Settings before updating or uninstalling."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/mxhm11cr/WSM/releases/download/v0.2.6/WSM-Setup-0.2.6.exe",
+            "hash": "73bf6480ac82cfd4bf2d0f4846e66cf7f0cef5e4c4b8addfc5293d68ee719562"
+        }
+    },
+    "pre_install": "if ($global) { abort 'WSM only supports per-user installation. Run scoop install wsm without --global.' }",
+    "installer": {
+        "args": [
+            "/VERYSILENT",
+            "/SUPPRESSMSGBOXES",
+            "/NORESTART",
+            "/UPGRADE=1"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "$key = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{FC777B63-3C0A-4B29-9E05-817D50AA8BA9}_is1'",
+            "$entry = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue",
+            "if ($entry) {",
+            "    if ($entry.UninstallString -notmatch '^\"([^\"\\r\\n]+\\\\unins\\d+\\.exe)\"$') { abort 'Could not identify the registered WSM uninstaller.' }",
+            "    $exe = $Matches[1]",
+            "    if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { abort 'The registered WSM uninstaller is missing.' }",
+            "    if (!(Invoke-ExternalCommand $exe -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Activity 'Uninstalling WSM ...')) { abort 'WSM uninstallation failed.' }",
+            "}"
+        ]
+    },
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/mxhm11cr/WSM/releases/download/v$version/WSM-Setup-$version.exe"
+            }
+        },
+        "hash": {
+            "url": "$url.sha256"
+        }
+    }
+}

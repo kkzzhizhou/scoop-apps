@@ -1,0 +1,42 @@
+{
+    "version": "1.24.1",
+    "description": "Google Gemini official desktop app for Windows",
+    "homepage": "https://gemini.google/desktop/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://policies.google.com/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://dl.google.com/release2/Google%20DeepMind/byfswd2iiuuczycrxi53j6fpdq_1.24.1/GeminiSetup-1.24.1_uncompressed.exe#/dl.7z",
+            "hash": "c0b749eef8de1648240a591223b2f60fdeb23e949b7684e7481cc679e4fc12cd"
+        }
+    },
+    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\Uninstall Gemini.exe\" -Force -Recurse -ErrorAction SilentlyContinue",
+    "shortcuts": [
+        [
+            "Gemini.exe",
+            "Gemini"
+        ]
+    ],
+    "checkver": {
+        "url": "https://gemini.google/desktop/",
+        "script": [
+            "$body = '<?xml version=\"1.0\" encoding=\"UTF-8\"?><request protocol=\"3.0\" updater=\"Omaha\" updaterversion=\"1.3.36.372\" shell_version=\"1.3.36.372\" ismachine=\"0\" sessionid=\"{00000000-0000-0000-0000-000000000000}\" installsource=\"taggedmi\" requestid=\"{00000000-0000-0000-0000-000000000000}\" dedup=\"cr\"><os platform=\"win\" version=\"10.0.22631\" sp=\"\" arch=\"x64\"/><app appid=\"{533DD80C-942A-4464-B6A9-2E59428D784E}\" version=\"\" nextversion=\"\" ap=\"prod\" lang=\"en\" brand=\"\" client=\"\" installage=\"-1\" installdate=\"-1\" iid=\"{00000000-0000-0000-0000-000000000000}\"><updatecheck/></app></request>'",
+            "$res = Invoke-RestMethod -Uri 'https://tools.google.com/service/update2' -Method Post -Body $body -ContentType 'application/xml'",
+            "$uc = $res.response.app.updatecheck",
+            "$ver = $uc.manifest.version",
+            "$codebase = ($uc.urls.url | Where-Object { $_.codebase -like 'https://dl.google.com/*' } | Select-Object -First 1).codebase",
+            "$pkg = $uc.manifest.packages.package",
+            "\"$ver|$codebase$($pkg.name)\""
+        ],
+        "regex": "(?<version>[\\d.]+)\\|https://dl\\.google\\.com/release2/Google%20DeepMind/(?<path>[^/]+)/GeminiSetup-[\\d.]+_uncompressed\\.exe"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://dl.google.com/release2/Google%20DeepMind/$matchPath/GeminiSetup-$version_uncompressed.exe#/dl.7z"
+            }
+        }
+    }
+}

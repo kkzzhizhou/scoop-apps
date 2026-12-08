@@ -14,7 +14,13 @@
     ],
     "persist": "Transwiz.config",
     "checkver": {
-        "url": "https://www.forensit.com/move-computer.html",
+        "script": [
+            "$curl = (Get-Command curl.exe -ErrorAction SilentlyContinue).Source",
+            "if (-not $curl) { $curl = Join-Path $env:windir 'System32\\curl.exe' }",
+            "$ua = 'Scoop/1.0 (+http://scoop.sh/) (Windows NT 10.0; Win64; x64)'",
+            "$html = if ($curl -and (Test-Path -LiteralPath $curl)) { & $curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 60 -A $ua 'https://www.forensit.com/move-computer.html' 2>$null } else { (Invoke-WebRequest 'https://www.forensit.com/move-computer.html' -UseBasicParsing -UserAgent $ua).Content }",
+            "$html | Out-String"
+        ],
         "regex": ">Transwiz ([\\d.]+)<"
     },
     "autoupdate": {
