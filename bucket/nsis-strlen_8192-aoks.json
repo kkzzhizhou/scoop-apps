@@ -1,0 +1,42 @@
+{
+    "version": "3.13",
+    "description": "A professional open source system to create Windows installers.",
+    "homepage": "https://nsis.sourceforge.io/Main_Page",
+    "license": "Zlib",
+    "url": "https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip",
+    "hash": "sha1:db14f8af2ea346b786c6ae19343f61aaf5e09b8e",
+    "extract_dir": "nsis-3.13",
+    "bin": [
+        "bin\\makensis.exe",
+        "makensisw.exe"
+    ],
+    "shortcuts": [
+        [
+            "makensisw.exe",
+            "NSIS Compiler Interface"
+        ],
+        [
+            "bin\\zip2exe.exe",
+            "NSIS Zip2Exe"
+        ]
+    ],
+    "env_set": {
+        "NSISDIR": "$dir"
+    },
+    "persist": "nsisconf.nsh",
+    "post_install": [
+        "$majorVersion = ($version -split '\\.')[0]",
+        "$strlenUrl = \"https://downloads.sourceforge.net/project/nsis/NSIS%20$majorVersion/$version/nsis-$version-strlen_8192.zip\"",
+        "$strlenZip = \"$dir\\nsis-$version-strlen_8192.zip\"",
+        "Invoke-WebRequest -Uri $strlenUrl -OutFile $strlenZip -UseBasicParsing -UserAgent (Get-UserAgent)",
+        "Expand-7zipArchive -Path $strlenZip -DestinationPath $dir -Removal"
+    ],
+    "checkver": {
+        "url": "https://nsis.sourceforge.io/Download",
+        "regex": "\\/rn\\/v([\\d.]+)\""
+    },
+    "autoupdate": {
+        "url": "https://downloads.sourceforge.net/project/nsis/NSIS%20$majorVersion/$version/nsis-$version.zip",
+        "extract_dir": "nsis-$version"
+    }
+}

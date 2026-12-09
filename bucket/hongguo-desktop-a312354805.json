@@ -1,0 +1,57 @@
+{
+    "version": "1.1.60",
+    "description": "红果桌面版 电脑版 · 果子TV（红果TV版）｜Windows / Android TV 非官方红果短剧客户端，支持安卓电视与电视盒子：浏览短剧与漫剧、分类找剧、管理片单、断点续播，TV 端适配遥控器与手机扫码输入。",
+    "homepage": "https://github.com/a312354805/hongguo-desktop",
+    "license": {
+        "identifier": "GPL-3.0 license",
+        "url": "https://github.com/a312354805/hongguo-desktop#GPL-3.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/a312354805/hongguo-desktop/releases/download/v1.1.60/hongguo-desktop-1.1.60-remote-signing-x64-setup.exe#/dl.7z",
+            "hash": "27d038d52f7b08ac557caa0d31b263db2e4e556c565b909fda30bc55734c0aaf",
+            "pre_install": "Remove-Item \"$dir\\`$*\", \"$dir\\resources\", \"$dir\\uninst*\" -Force -Recurse"
+        }
+    },
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\hongguoTV\" -Target \"$env:LOCALAPPDATA\\hongguoTV\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\com.hongguotv.desktop\" -Target \"$env:LOCALAPPDATA\\com.hongguotv.desktop\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\com.hongguotv.desktop\" -Target \"$env:APPDATA\\com.hongguotv.desktop\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\hongguoTV\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\com.hongguotv.desktop\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\com.hongguotv.desktop\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "hongguotv-desktop.exe",
+    "shortcuts": [
+        [
+            "hongguotv-desktop.exe",
+            "hongguotv-desktop"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/a312354805/hongguo-desktop/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/a312354805/hongguo-desktop/releases/download/v$version/hongguo-desktop-$version-remote-signing-x64-setup.exe#/dl.7z"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

@@ -1,0 +1,62 @@
+{
+    "version": "0.12.0-alpha.20261207.gdcdaa7c",
+    "description": "Nightly build of rig, the R installation manager: Install, remove, configure R versions.",
+    "homepage": "https://github.com/r-lib/rig",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/r-lib/rig/releases/download/nightly/rig-windows-x86_64-nightly.zip",
+            "hash": "d633d787a917a29d17a139de12a6cebe40150570bf68f126a8a62fd5d0d6b187"
+        },
+        "arm64": {
+            "url": "https://github.com/r-lib/rig/releases/download/nightly/rig-windows-arm64-nightly.zip",
+            "hash": "cbb4f81caacdb8f3d4f7ffb9c04ac5c134018ab69f8406fa51437c671a9d094f"
+        }
+    },
+    "bin": "bin\\rig.exe",
+    "post_install": [
+        "try {",
+        "    $rigDirs = & \"$dir\\bin\\rig.exe\" system dirs --json 2>$null | Out-String | ConvertFrom-Json",
+        "} catch {",
+        "    $rigDirs = $null",
+        "}",
+        "if ($rigDirs.mode -eq 'admin' -and $rigDirs.binary_dir) {",
+        "    Add-Path -Path $rigDirs.binary_dir",
+        "}"
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/r-lib/rig/releases/tags/nightly",
+        "jsonpath": "$.body",
+        "regex": "Version: `([^`]+)`"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/r-lib/rig/releases/download/nightly/rig-windows-x86_64-nightly.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/r-lib/rig/releases/download/nightly/rig-windows-arm64-nightly.zip"
+            }
+        },
+        "hash": {
+            "url": "https://github.com/r-lib/rig/releases/download/nightly/SHA256SUMS",
+            "regex": "$sha256\\s+$basename"
+        }
+    },
+    "notes": [
+        "Nightly builds are unsigned and not meant for production use.",
+        "Nightly builds replace the previous one on GitHub: only the latest nightly is installable.",
+        "This package, 'rig' and 'rig-prerelease' all provide rig.exe. Use 'scoop reset rig', 'scoop reset rig-nightly' or 'scoop reset rig-prerelease' to switch.",
+        "",
+        "rig defaults to admin mode, which installs R system-wide under 'C:\\Program Files\\R' and needs UAC.",
+        "To keep R in your user profile instead (no admin rights needed), run 'rig system user-mode'.",
+        "See the notes of the 'rig' package for details on PATH handling in each mode.",
+        "",
+        "Update with 'scoop update rig-nightly'; 'rig self update' does not work for Scoop installs.",
+        "",
+        "For PowerShell tab-completion, add these lines to your $PROFILE:",
+        "",
+        "$rigCompletion = '$dir\\share\\rig\\_rig.ps1'",
+        "if (Test-Path $rigCompletion) { . $rigCompletion }"
+    ]
+}

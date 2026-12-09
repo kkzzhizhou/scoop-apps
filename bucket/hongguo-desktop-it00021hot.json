@@ -1,0 +1,55 @@
+{
+    "version": "0.9.7",
+    "description": "番果是适用于 Windows 和 macOS 的非官方红果短剧客户端。可以刷推荐、按条件找剧、从上次进度续播，也可以选择分集下载到本地。",
+    "homepage": "https://github.com/it00021hot/hongguo-desktop",
+    "license": {
+        "identifier": "PolyForm Noncommercial License 1.0.0",
+        "url": "https://github.com/it00021hot/hongguo-desktop#License-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/it00021hot/hongguo-desktop/releases/download/v0.9.7/guava-0.9.7-windows-x86_64-setup.exe",
+            "hash": "91ca82a7fe75c17aa5b375a96b54ce303b4de7356556f6c2abe00c60ef614a3a"
+        }
+    },
+    "innosetup": true,
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\guava\" -Target \"$env:APPDATA\\guava\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\com.guava.app\" -Target \"$env:APPDATA\\com.guava.app\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\guava\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\com.guava.app\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "guava.exe",
+    "shortcuts": [
+        [
+            "guava.exe",
+            "番果"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/it00021hot/hongguo-desktop/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/it00021hot/hongguo-desktop/releases/download/v$version/guava-$version-windows-x86_64-setup.exe"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS-windows-x86_64.txt"
+        }
+    }
+}

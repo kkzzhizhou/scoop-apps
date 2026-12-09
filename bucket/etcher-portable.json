@@ -1,32 +1,41 @@
 {
-    "version": "2.1.10",
+    "version": "2.1.12",
     "description": "Flash OS images to SD cards & USB drives, safely and easily.",
     "homepage": "https://etcher.io/",
     "license": {
         "identifier": "Apache-2.0 license",
         "url": "https://github.com/balena-io/etcher/blob/master/LICENSE"
     },
-    "url": "https://github.com/balena-io/etcher/releases/download/v2.1.10/balenaEtcher-win32-x64-2.1.10.zip",
-    "hash": "f28a072c962f6f97df4e5679d60cbc3fb092905ffd858223b72fda489ec99415",
+    "url": "https://github.com/balena-io/etcher/releases/download/v2.1.12/Etcher-win32-x64-2.1.12.zip",
+    "hash": "97c7f1b4cd1892d804e6e12cc833d35f1fddce114459ae3cf652e80461621738",
     "installer": {
         "script": [
-            "ensure \"$persist_dir\" | Out-Null",
-            "New-Item \"$env:APPDATA\\balena-etcher\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\SquirrelTemp\" -Target \"$env:LOCALAPPDATA\\SquirrelTemp\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\Etcher\" -Target \"$env:APPDATA\\Etcher\"",
+            "Remove-Module -Name AppsUtils"
         ]
     },
     "uninstaller": {
-        "script": "Remove-Item \"$env:APPDATA\\balena-etcher\" -Recurse -Force -ErrorAction 'SilentlyContinue'"
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\SquirrelTemp\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Etcher\"",
+            "Remove-Module -Name AppsUtils"
+        ]
     },
+    "bin": "Etcher.exe",
     "shortcuts": [
         [
-            "balenaEtcher.exe",
+            "Etcher.exe",
             "Etcher"
         ]
     ],
     "checkver": {
         "github": "https://api.github.com/repos/balena-io/etcher/releases",
         "jsonpath": "$[0].assets[*].browser_download_url",
-        "regex": "(?<file>balenaEtcher-(?:Portable|win32-x64)-([\\d.]+)\\.(?:exe|zip))"
+        "regex": "(?<file>(?:balena)?Etcher-win32-x64-([\\d.]+)\\.zip)"
     },
     "autoupdate": {
         "url": "https://github.com/balena-io/etcher/releases/download/v$version/$matchFile"

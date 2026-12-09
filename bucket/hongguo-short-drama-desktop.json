@@ -1,0 +1,54 @@
+{
+    "version": "0.1.16",
+    "description": "红果免费短剧（红果短剧）Windows 桌面端 · 实时超分 · DLSS · FSR · 弹幕",
+    "homepage": "https://github.com/liangzai-kk/hongguo-short-drama-desktop",
+    "license": {
+        "identifier": "版权所有 (C) 2026 红果免费短剧桌面端发布者",
+        "url": "https://github.com/liangzai-kk/hongguo-short-drama-desktop#License-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/liangzai-kk/hongguo-short-drama-desktop/releases/download/v0.1.16/hongguo-short-drama-0.1.16.exe#/dl.7z",
+            "hash": "3e3aac781ea8cbdca3fec0bc2e144c18da280d13d8b0afdcfc2b8ecdc2a78cd3",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\" -Force -Recurse",
+                "Get-ChildItem \"$dir\\红果*.exe\" | Rename-Item -NewName 'hongguo-short-drama-desktop.exe'"
+            ]
+        }
+    },
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:APPDATA\\guoguo-desktop\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\guoguo-desktop\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "hongguo-short-drama-desktop.exe",
+    "shortcuts": [
+        [
+            "hongguo-short-drama-desktop.exe",
+            "红果免费短剧"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/liangzai-kk/hongguo-short-drama-desktop/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/liangzai-kk/hongguo-short-drama-desktop/releases/download/v$version/hongguo-short-drama-$version.exe#/dl.7z"
+            }
+        }
+    }
+}

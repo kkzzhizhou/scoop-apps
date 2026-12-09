@@ -1,50 +1,66 @@
 {
-    "version": "0.2.95",
-    "description": "Open-source native 7-in-1 video desktop client: Douyin, Hongguo short dramas, TikTok, Bilibili, YouTube, Renren and TVBox",
+    "version": "0.3.0",
+    "description": "开源原生抖音桌面客户端 & 红果短剧电脑版（macOS / Windows）｜Go + MyGo 非 Electron、免安卓模拟器，支持引力场、原生硬解不写盘、流式解密与弹幕评论 · Native Douyin & Hongguo Short Drama desktop client",
     "homepage": "https://mydouyin.pages.dev/",
-    "license": "Apache-2.0",
-    "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.2.95/mydouyin-0.2.95-windows-amd64.tar.gz",
-    "hash": "90212ad8b6e1a7b0ebc94f7cd6361005189063ce1da05d1f92813d4d82401fa9",
+    "license": {
+        "identifier": "Apache-2.0 license",
+        "url": "https://github.com/margbug01/MyDouyin#Apache-2.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.3.0/mydouyin-setup-0.3.0-amd64.exe#/dl.7z",
+            "hash": "930c79fe9fa057dcab0b973e7b4b38bfbfeaf482856aaacb148882aff9372968"
+        },
+        "arm64": {
+            "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.3.0/mydouyin-setup-0.3.0-arm64.exe#/dl.7z",
+            "hash": "68c74319aab8632916b17c8d494d5a213b1db560e2aaf3b08c472bf242cf0067"
+        }
+    },
+    "pre_install": "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse",
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\Douyin\" -Target \"$env:LOCALAPPDATA\\Douyin\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\MyDouyin\" -Target \"$env:LOCALAPPDATA\\MyDouyin\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\userdata\\Douyin\" -Target \"$env:APPDATA\\Douyin\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\userdata\\MyDouyin\" -Target \"$env:APPDATA\\MyDouyin\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\Douyin\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\MyDouyin\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Douyin\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\MyDouyin\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "MyDouyin.exe",
     "shortcuts": [
         [
             "MyDouyin.exe",
             "MyDouyin"
         ]
     ],
-    "persist_external": [
-        [
-            "$env:APPDATA\\Douyin",
-            "data",
-            "directory"
-        ],
-        [
-            "$env:APPDATA\\TikTok",
-            "tiktok",
-            "directory"
-        ]
-    ],
-    "post_install": [
-        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
-        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
-        ". $helper",
-        "Invoke-PersistExternalInstall"
-    ],
-    "pre_uninstall": [
-        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
-        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
-        ". $helper",
-        "Invoke-PersistExternalUninstall"
-    ],
     "checkver": {
-        "url": "https://api.github.com/repos/margbug01/MyDouyin/releases/latest",
-        "jsonpath": "$.tag_name",
+        "github": "https://api.github.com/repos/margbug01/MyDouyin/releases",
+        "jp": "$[0].tag_name",
         "regex": "v([\\d.]+)"
     },
     "autoupdate": {
-        "url": "https://github.com/margbug01/MyDouyin/releases/download/v$version/mydouyin-$version-windows-amd64.tar.gz",
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/margbug01/MyDouyin/releases/download/v$version/mydouyin-setup-$version-amd64.exe#/dl.7z"
+            },
+            "arm64": {
+                "url": "https://github.com/margbug01/MyDouyin/releases/download/v$version/mydouyin-setup-$version-arm64.exe#/dl.7z"
+            }
+        },
         "hash": {
-            "url": "https://api.github.com/repos/margbug01/MyDouyin/releases/latest",
-            "jsonpath": "$.assets[?(@.name=='mydouyin-$version-windows-amd64.tar.gz')].digest"
+            "url": "$baseurl/SHA256SUMS"
         }
     }
 }

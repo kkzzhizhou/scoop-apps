@@ -1,0 +1,57 @@
+{
+    "version": "0.1.9",
+    "description": "红果漫剧第三方 Windows 桌面客户端｜高清播放、自动连播、本地缓存、四套主题、收藏与续播",
+    "homepage": "https://github.com/lhljpt-web/hongguo-manju-desktop",
+    "license": {
+        "identifier": "GPL-3.0 license",
+        "url": "https://github.com/lhljpt-web/hongguo-manju-desktop#GPL-3.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/lhljpt-web/hongguo-manju-desktop/releases/download/v0.1.9/Hongguo-Manju-0.1.9-Windows-x64.exe#/dl.7z",
+            "hash": "beedccd686c30a99ce27b5fb6a5d9ca374be2cf9ec36224ce712309f51a7def4",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\", \"$dir\\resources\" -Force -Recurse",
+                "Get-ChildItem \"$dir\\红果*.exe\" | Rename-Item -NewName 'hongguo-manju-desktop.exe'"
+            ]
+        }
+    },
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:APPDATA\\红果漫剧桌面版\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\红果漫剧桌面版\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "hongguo-manju-desktop.exe",
+    "shortcuts": [
+        [
+            "hongguo-manju-desktop.exe",
+            "红果漫剧桌面版"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/lhljpt-web/hongguo-manju-desktop/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/lhljpt-web/hongguo-manju-desktop/releases/download/v$version/Hongguo-Manju-$version-Windows-x64.exe#/dl.7z"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS-$version.txt"
+        }
+    }
+}
