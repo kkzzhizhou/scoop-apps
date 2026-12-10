@@ -1,5 +1,5 @@
 {
-    "version": "1.10.0",
+    "version": "1.10.1",
     "description": "Always-on AI agents from xAI and Cursor that work autonomously across your tools and apps.",
     "homepage": "https://x.ai/bot",
     "license": {
@@ -8,21 +8,24 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://downloads.cursor.com/grokbot/stable/win32-x64/1.10.0/Grok_Bot_1.10.0_Setup.exe#/dl.7z",
-            "hash": "1f5841864f865212933d0043ecc3a5b2afbd6eeb04cbf4920973c70ec549845c",
+            "url": "https://downloads.cursor.com/grokbot/stable/win32-x64/1.10.1/Grok_Bot_1.10.1_Setup.exe#/dl.7z",
+            "hash": "bccdfe22bba6e0bf4e316ceb087f32556aaaebe1cdb930d809142214ec5d443d",
             "pre_install": [
                 "$procs = @(Get-Process -Name 'Grok Bot' -ErrorAction SilentlyContinue); if ($procs.Count -gt 0) { throw 'Grok Bot is running. Quit it before install/update; Scoop will not stop the process.' }",
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\""
             ]
         },
         "arm64": {
-            "url": "https://downloads.cursor.com/grokbot/stable/win32-arm64/1.10.0/Grok_Bot_1.10.0_Setup.exe#/dl.7z",
-            "hash": "a6459b85e58c4519984811c0436fb5d50ce5b15609d9f5fd90da9a9df8736aab",
+            "url": "https://downloads.cursor.com/grokbot/stable/win32-arm64/1.10.1/Grok_Bot_1.10.1_Setup.exe#/dl.7z",
+            "hash": "1f77175d7f66cd18628e551bbb36e0d797e8e97761e5e32b1fde7953a079cf62",
             "pre_install": [
                 "$procs = @(Get-Process -Name 'Grok Bot' -ErrorAction SilentlyContinue); if ($procs.Count -gt 0) { throw 'Grok Bot is running. Quit it before install/update; Scoop will not stop the process.' }",
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-arm64.7z\" \"$dir\""
             ]
         }
+    },
+    "env_set": {
+        "SAND_DISABLE_UPDATES": "1"
     },
     "post_install": [
         "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Recurse -ErrorAction Ignore",
@@ -351,8 +354,7 @@
         "#endregion",
         "Invoke-PortableMappings -Action Install -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
         "    @{ Label = 'roaming'; Source = 'AppData/Grok Bot'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
-        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' },",
-        "    @{ Label = 'updater'; Source = 'LocalAppData/sand-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
+        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ],
     "shortcuts": [
@@ -379,12 +381,12 @@
     "notes": [
         "本 laelluo 包与 extras 同名，都叫 grok-bot。建议用 scoop install laelluo/grok-bot，或先卸载 extras 再安装。",
         "安装、更新、卸载前请完全退出 Grok Bot；Scoop 不会杀进程。",
-        "更新请用 scoop update grok-bot，并在设置里关闭应用内自动更新。",
+        "本清单已通过 Scoop env_set 设置用户环境变量 SAND_DISABLE_UPDATES=1 停用应用内自更新检查与后台下载（设置页显示“更新已被 SAND_DISABLE_UPDATES 停用”属预期）；升级请使用 scoop update grok-bot。",
+        "首次安装或更新后，请先完全退出旧进程并从系统快捷方式或新开终端启动 Grok Bot 以继承 SAND_DISABLE_UPDATES=1；在更新前已打开且未刷新环境块的旧终端或第三方启动器中直接启动不会继承该变量。",
         "安装时，已有的 %APPDATA%\\Grok Bot 会按相对路径和文件大小核对后迁移到 persist\\roaming，原位置改名为 *.scoop-portable-backup。确认应用正常后可删除备份。",
-        "%LOCALAPPDATA%\\Programs\\Grok Bot 会由指向 persist\\programs\\grok-bot-updater-blocker 的文件符号链接接管。该位置已有的真实目录会被当作旧 NSIS 更新树删除；它不是用户数据。",
-        "%LOCALAPPDATA%\\sand-updater 是 Grok Bot 内置更新器的安装包缓存（其中 installer.exe 的产品名为 Grok Bot），会由指向 persist\\updater-blocker 的文件符号链接接管；已有真实缓存目录会被当作更新缓存删除。更新请用 scoop update grok-bot。",
+        "%LOCALAPPDATA%\\Programs\\Grok Bot 会由指向 persist\\programs\\grok-bot-updater-blocker 的文件符号链接接管作为 NSIS 兜底。该位置已有的真实目录会被当作旧 NSIS 更新树删除；它不是用户数据。",
         "如果 AppData 仍是普通目录而 persist\\roaming 已有不同数据，安装会拒绝合并。",
-        "普通卸载只移除本清单创建的符号链接；Scoop persist 和 *.scoop-portable-backup 备份保留。"
+        "普通卸载只移除本清单创建的符号链接与 SAND_DISABLE_UPDATES 环境变量；Scoop persist 和 *.scoop-portable-backup 备份保留（若 persist 中曾留有旧版本建立的 0 字节 updater-blocker 文件，确认无用后可手动删除）。"
     ],
     "pre_uninstall": [
         "#region scoop-portable-profile",
@@ -712,8 +714,7 @@
         "#endregion",
         "Invoke-PortableMappings -Action Uninstall -Context @{ Dir = $dir; PersistDir = $persist_dir } -Mappings @(",
         "    @{ Label = 'roaming'; Source = 'AppData/Grok Bot'; Target = \"$persist_dir/roaming\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'directory' },",
-        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' },",
-        "    @{ Label = 'updater'; Source = 'LocalAppData/sand-updater'; Target = \"$persist_dir/updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
+        "    @{ Label = 'programs'; Source = 'LocalAppData/Programs/Grok Bot'; Target = \"$persist_dir/programs/grok-bot-updater-blocker\"; Strategy = 'symlink'; EnsureTarget = $true; TargetType = 'file' }",
         ") -Log:$true"
     ]
 }

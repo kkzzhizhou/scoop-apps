@@ -1,0 +1,66 @@
+{
+    "version": "0.3.3",
+    "description": "开源原生抖音桌面客户端 & 红果短剧电脑版（macOS / Windows）｜Go + MyGo 非 Electron、免安卓模拟器，支持引力场、原生硬解不写盘、流式解密与弹幕评论 · Native Douyin & Hongguo Short Drama desktop client",
+    "homepage": "https://mydouyin.pages.dev/",
+    "license": {
+        "identifier": "Apache-2.0 license",
+        "url": "https://github.com/margbug01/MyDouyin#Apache-2.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.3.3/mydouyin-setup-0.3.3-amd64.exe#/dl.7z",
+            "hash": "6d3a69233d024d43f7a78554a27f485c547355b61a9a48bb9369fd5ba581e130"
+        },
+        "arm64": {
+            "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.3.3/mydouyin-setup-0.3.3-arm64.exe#/dl.7z",
+            "hash": "0f8cd3dfee227108dec1f353a0f54f19aa4bfc825d3abe7ba2b4dc51625a8cf7"
+        }
+    },
+    "pre_install": "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse",
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\Douyin\" -Target \"$env:LOCALAPPDATA\\Douyin\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\MyDouyin\" -Target \"$env:LOCALAPPDATA\\MyDouyin\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\userdata\\Douyin\" -Target \"$env:APPDATA\\Douyin\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\userdata\\MyDouyin\" -Target \"$env:APPDATA\\MyDouyin\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\Douyin\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\MyDouyin\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Douyin\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\MyDouyin\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "MyDouyin.exe",
+    "shortcuts": [
+        [
+            "MyDouyin.exe",
+            "MyDouyin"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/margbug01/MyDouyin/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/margbug01/MyDouyin/releases/download/v$version/mydouyin-setup-$version-amd64.exe#/dl.7z"
+            },
+            "arm64": {
+                "url": "https://github.com/margbug01/MyDouyin/releases/download/v$version/mydouyin-setup-$version-arm64.exe#/dl.7z"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    }
+}
