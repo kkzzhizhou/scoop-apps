@@ -1,0 +1,41 @@
+{
+    "version": "4.8.1",
+    "description": "Microsoft .NET Framework runtime for Windows desktop applications.",
+    "homepage": "https://dotnet.microsoft.com/download/dotnet-framework",
+    "license": "Freeware",
+    "notes": [
+        "This package installs a Windows system component; removing the Scoop package does not remove the runtime.",
+        "For Windows versions that do not support 4.8.1, use the 4.8 offline installer."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://download.microsoft.com/download/4/b/2/cd00d4ed-ebdd-49ee-8a33-eabc3d1030e3/NDP481-x86-x64-AllOS-ENU.exe",
+            "hash": "c0ca2e0c9cd18a24a0a77369a13fae2c2c4e8bc83355dd24e5ddc00f9d791fe3"
+        },
+        "32bit": {
+            "url": "https://download.microsoft.com/download/4/b/2/cd00d4ed-ebdd-49ee-8a33-eabc3d1030e3/NDP481-x86-x64-AllOS-ENU.exe",
+            "hash": "c0ca2e0c9cd18a24a0a77369a13fae2c2c4e8bc83355dd24e5ddc00f9d791fe3"
+        },
+        "arm64": {
+            "url": "https://download.microsoft.com/download/4/b/2/cd00d4ed-ebdd-49ee-8a33-eabc3d1030e3/NDP481-x86-x64-AllOS-ENU.exe",
+            "hash": "c0ca2e0c9cd18a24a0a77369a13fae2c2c4e8bc83355dd24e5ddc00f9d791fe3"
+        }
+    },
+    "installer": {
+        "script": [
+            "$release = Get-ItemPropertyValue 'HKLM:\\SOFTWARE\\Microsoft\\NET Framework Setup\\NDP\\v4\\Full' -Name Release -ErrorAction SilentlyContinue",
+            "if ($release -ge 533320) {",
+            "    info '.NET Framework 4.8.1 or later is already installed.'",
+            "} else {",
+            "    if (-not (is_admin)) { throw 'Run Scoop from an elevated PowerShell to install the .NET Framework system component.' }",
+            "    $setup = Start-Process -FilePath \"$dir\\$fname\" -ArgumentList @(\"/q\", \"/norestart\") -Wait -PassThru",
+            "    switch ($setup.ExitCode) {",
+            "        0 { }",
+            "        1641 { warn \"Restart Windows to finish installing .NET Framework.\" }",
+            "        3010 { warn \"Restart Windows to finish installing .NET Framework.\" }",
+            "        default { throw \".NET Framework setup failed with exit code $($setup.ExitCode).\" }",
+            "    }",
+            "}"
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+    "version": "5.12.4.46031840",
+    "description": "A full-scenario AI workbench from Tencent.",
+    "homepage": "https://www.workbuddy.ai",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://www.workbuddy.ai/document/term"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://codebuddy-1328495429.cos.accelerate.myqcloud.com/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.12.4.46031840-59e2205b.exe#/dl.7z",
+            "hash": "8c929a75f6f1949a7102b82ba07f13ddf96c153063bb6702154c24c23096e033"
+        }
+    },
+    "installer": {
+        "script": [
+            "Get-Item \"$dir\\`$PLUGINSDIR\\app*.7z\" | Select-Object -First 1 | Expand-7zipArchive -DestinationPath $dir",
+            "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse -ErrorAction Ignore",
+            "$verDir = (Get-ChildItem \"$dir\\versions\" -Directory | Select-Object -First 1).Name",
+            "& \"$dir\\WorkBuddyAI.exe\" --wb-activation-initialize $verDir",
+            "$q = [char]34",
+            "$vbs = @('Dim args, i', 'For i = 0 To WScript.Arguments.Count - 1', \"  args = args & ${q} ${q}${q}${q} & WScript.Arguments(i) & ${q}${q}${q}${q}\", 'Next', \"CreateObject(${q}WScript.Shell${q}).Run ${q}${q}${q}$dir\\WorkBuddyAI.exe${q}${q}${q} & args, 1, False\")",
+            "Set-Content -Path \"$dir\\WorkBuddyAI.vbs\" -Value $vbs -Encoding ASCII"
+        ]
+    },
+    "shortcuts": [
+        [
+            "WorkBuddyAI.vbs",
+            "WorkBuddyAI",
+            "",
+            "WorkBuddyAI.exe"
+        ]
+    ],
+    "checkver": {
+        "url": "https://www.workbuddy.ai/v2/update?platform=workbuddy-win32-x64-user",
+        "regex": "WorkBuddy-win32-x64-user-(?<version>\\d+(?:\\.\\d+)+)-(?<sha>[0-9a-f]+).exe"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://codebuddy-1328495429.cos.accelerate.myqcloud.com/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-$version-$matchSha.exe#/dl.7z"
+            }
+        }
+    }
+}

@@ -15,13 +15,20 @@
     "installer": {
         "script": [
             "Get-Item \"$dir\\`$PLUGINSDIR\\app*.7z\" | Select-Object -First 1 | Expand-7zipArchive -DestinationPath $dir",
-            "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse -ErrorAction Ignore"
+            "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse -ErrorAction Ignore",
+            "$verDir = (Get-ChildItem \"$dir\\versions\" -Directory | Select-Object -First 1).Name",
+            "& \"$dir\\WorkBuddy.exe\" --wb-activation-initialize $verDir",
+            "$q = [char]34",
+            "$vbs = @('Dim args, i', 'For i = 0 To WScript.Arguments.Count - 1', \"  args = args & ${q} ${q}${q}${q} & WScript.Arguments(i) & ${q}${q}${q}${q}\", 'Next', \"CreateObject(${q}WScript.Shell${q}).Run ${q}${q}${q}$dir\\WorkBuddy.exe${q}${q}${q} & args, 1, False\")",
+            "Set-Content -Path \"$dir\\WorkBuddy.vbs\" -Value $vbs -Encoding ASCII"
         ]
     },
     "shortcuts": [
         [
-            "WorkBuddy.exe",
-            "WorkBuddy"
+            "WorkBuddy.vbs",
+            "WorkBuddy",
+            "",
+            "WorkBuddy.exe"
         ]
     ],
     "checkver": {

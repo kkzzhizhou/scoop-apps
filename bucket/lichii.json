@@ -1,22 +1,19 @@
 {
-    "version": "596",
-    "description": "Open source Nintendo Switch 2 emulator (forked from Eglantine)",
-    "homepage": "https://github.com/zortos293/Lichii",
+    "version": "650",
+    "description": "Experimental Nintendo Switch and Switch 2 emulator",
+    "homepage": "https://lichiiemulator.app/",
     "license": {
-        "identifier": "GPL-3.0-or-later",
+        "identifier": "GPL-3.0",
         "url": "https://github.com/zortos293/Lichii/blob/nx2/LICENSE.txt"
     },
     "notes": [
-        "ATTENTION: Lichii needs decryption keys to run games, and firmware for some of them.",
-        "Learn more at https://github.com/zortos293/Lichii/blob/nx2/docs/user/QuickStart.md"
+        "Lichii requires legally obtained game files, keys, and firmware to function. These are not included.",
+        "Lichii is experimental. Back up your saves before testing builds."
     ],
-    "suggest": {
-        "Microsoft Visual C++ Runtime 2022": "extras/vcredist2022"
-    },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/zortos293/Lichii/releases/download/build-596/lichii-windows-x86_64-pgo.zip",
-            "hash": "23b5607d2c54156f0425823bfa8055c24ae002dbd3339b4c7e3c3ddbf5269c8f"
+            "url": "https://github.com/zortos293/Lichii/releases/download/build-650/lichii-windows-x86_64.zip",
+            "hash": "87ae2f2aaae294a5b2dda3a5eacdc5df49281f6997f497b4fbdbc448cf6177d6"
         }
     },
     "pre_install": [
@@ -26,38 +23,32 @@
         "   if (Test-Path \"$env:APPDATA\\lichii\") {",
         "       Write-host \"Migrating AppData...\" -ForegroundColor yellow",
         "       Copy-Item -Path \"$env:APPDATA\\lichii\\*\" -Destination \"$persist_dir\\user\" -Recurse",
-        "       Remove-Item -Path \"$env:APPDATA\\lichii\" -Recurse -Force",
-        "   }",
-        "   if (Test-Path \"$persist_dir\\user\\config\\qt-config.ini\") {",
-        "       (Get-Content -Path \"$persist_dir\\user\\config\\qt-config.ini\" -Encoding UTF8).Replace('check_for_updates\\default=true', 'check_for_updates\\default=false').Replace('check_for_updates=true', 'check_for_updates=false') | Set-Content -Path \"$persist_dir\\user\\config\\qt-config.ini\" -Encoding UTF8",
-        "   } else {",
-        "       New-Item \"$persist_dir\\user\\config\" -ItemType Directory -Force | Out-Null",
-        "       '[UI]', 'check_for_updates\\default=false', 'check_for_updates=false' | Set-Content -Path \"$persist_dir\\user\\config\\qt-config.ini\"",
+        "       Remove-Item -Path \"$env:APPDATA\\lichii\" -Recurse",
         "   }",
         "}"
     ],
-    "bin": [
-        "lichii.exe",
-        [
-            "eden-cli.exe",
-            "lichii-cli"
-        ]
-    ],
+    "bin": "eden-cli.exe",
     "shortcuts": [
         [
             "lichii.exe",
-            "Lichii"
+            "Nintendo Switch 2 [nsw2][lichii]"
         ]
     ],
     "persist": "user",
     "checkver": {
-        "github": "https://api.github.com/repos/zortos293/Lichii/releases/latest",
-        "regex": "build-(\\d+)"
+        "url": "https://api.github.com/repos/zortos293/Lichii/releases/latest",
+        "jsonpath": "$.tag_name",
+        "regex": "build-([\\d]+)"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/zortos293/Lichii/releases/download/build-$version/lichii-windows-x86_64-pgo.zip"
+                "url": "https://github.com/zortos293/Lichii/releases/download/build-$version/lichii-windows-x86_64.zip",
+                "hash": {
+                    "url": "https://api.github.com/repos/zortos293/Lichii/releases/tags/build-$version",
+                    "jsonpath": "$.assets[?(@.name == '$basename')].digest",
+                    "mode": "json"
+                }
             }
         }
     }

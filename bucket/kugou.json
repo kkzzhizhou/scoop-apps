@@ -1,36 +1,34 @@
 {
-    "##": "酷狗音乐",
-    "version": "20.1.01",
-    "description": "[酷狗音乐] - 一款音乐播放软件，也是中国国内最大的 P2P 音乐共享软件",
-    "bin": "KuGou.exe",
-    "hash": "bbb0d090de1e3282d66618f88f2aeed7262c79a6610f8c89635ff8d93830da27",
-    "homepage": "https://www.kugou.com",
+    "version": "20.1.71.28046",
+    "description": "酷狗音乐 Windows 电脑版",
+    "homepage": "https://www.kugou.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://www.kugou.com/about/protocol.html"
     },
-    "url": "https://downmini.yun.kugou.com/web/kugou_release_20101.exe#/dl.7z",
-    "pre_install": [
-        "Move-Item \"$dir\\`$PLUGINSDIR\\KuGou.7z\" \"$dir\"",
-        "Remove-Item \"$dir\\`$PLUGINSDIR\" -Force -Recurse",
-        "Expand-7zipArchive \"$dir\\KuGou.7z\" -DestinationPath \"$dir\\kugou\" -Removal",
-        "Copy-Item \"$dir\\kugou\\KuGou.exe\" $dir -Recurse",
-        "Expand-7zipArchive \"$dir\\KuGou.exe\" -Switches \"**\\**\\version.txt\"",
-        "$match = Select-String -Path \"$dir\\.rsrc\\**\\version.txt\" -Encoding unicode -Pattern 'FileVersion.*\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\"'",
-        "Rename-Item \"$dir\\kugou\" \"$dir\\$($match[0].Matches.Groups[1].Value)\" -Force",
-        "Remove-Item \"$dir\\.rsrc\" -Force -Recurse"
-    ],
+    "notes": "未启用 Scoop 持久化。酷狗配置仍存放在 %APPDATA%\\KuGou8，卸载时会保留该目录。",
+    "architecture": {
+        "64bit": {
+            "url": "https://cdn-download.soft.360.cn/softmanager-installation/20261209/72_fbff5a75624b0bcd50afaa5896933d96.exe#/kugou-setup.7z",
+            "hash": "16b8af30e37a38a7592357636e01f68f47a1cf902e58dcf4d41aad14d6c2ca45"
+        }
+    },
+    "extract_to": "_setup",
+    "installer": {
+        "script": [
+            "$setupDir = Join-Path $dir '_setup'",
+            "$payloadDir = Join-Path $setupDir '$PLUGINSDIR'",
+            "$programDir = Join-Path $dir $manifest.version",
+            "Expand-7zipArchive -Path (Join-Path $payloadDir 'KuGou.7z') -DestinationPath $programDir",
+            "Copy-Item -LiteralPath (Join-Path $programDir 'KuGou.exe') -Destination (Join-Path $dir 'KuGou.exe') -Force -ErrorAction Stop",
+            "Expand-7zipArchive -Path (Join-Path $payloadDir 'AppData.7z') -DestinationPath (Join-Path $env:APPDATA 'KuGou8') -Overwrite Skip",
+            "Remove-Item -LiteralPath $setupDir -Recurse -Force -ErrorAction Stop"
+        ]
+    },
     "shortcuts": [
         [
             "KuGou.exe",
             "酷狗音乐"
         ]
-    ],
-    "checkver": {
-        "url": "http://download.kugou.com",
-        "regex": "V([\\d.]+)"
-    },
-    "autoupdate": {
-        "url": "https://downmini.yun.kugou.com/web/kugou_release_$cleanVersion.exe#/dl.7z"
-    }
+    ]
 }

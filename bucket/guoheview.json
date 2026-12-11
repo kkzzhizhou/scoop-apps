@@ -1,34 +1,63 @@
 {
-    "version": "3.5.0",
-    "description": "A fast, lightweight, and clean image viewer developed by Guohe team.",
-    "homepage": "https://pic.ghxi.com/",
-    "license": "Freeware",
-    "url": "https://rj.lovestu.com/api/v1/release-files/248/download#/dl.7z",
-    "hash": "106573031693a2fb9d8cb90e1c7ff7969da362cddb274c7fd369f2af1d7356f4",
+    "version": "3.5.0.132",
+    "description": "A fast and lightweight image viewer for Windows.",
+    "homepage": "https://pic.ghxi.com",
+    "license": {
+        "identifier": "Freeware",
+        "url": "https://pic.ghxi.com/legal"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://rj.lovestu.com/api/v1/release-files/248/download#/dl.7z",
+            "hash": "md5:1bec320fdfeb347ba7995bb8836d4f81"
+        }
+    },
     "extract_dir": "GuoheViewPortable",
-    "post_install": [
-        "if (Test-Path -PathType Container \"$persist_dir\\config.ini\") { Remove-Item -Path \"$persist_dir\\config.ini\" -Force } # removes folder config.ini if exists",
-        "if (!(Test-Path \"$persist_dir\\config.ini\")) { New-Item -ItemType File \"$dir\\config.ini\" | Out-Null } # creates config file config.ini if doesn't exist",
-        "Remove-Item -Path \"$dir\\GuoheView-Updater.exe\" -Force -Recurse -ErrorAction SilentlyContinue"
+    "pre_install": [
+        "Remove-Item \"$dir\\GuoheView-Updater.exe\", \"$dir\\news.exe\" -Force -ErrorAction SilentlyContinue | Out-Null",
+        "if (!(Test-Path \"$dir\\config.ini\") -or !(Get-Item \"$dir\\config.ini\").Length) {",
+        "    New-Item \"$dir\\config.ini\" -ItemType File -Force -ErrorAction SilentlyContinue | Out-Null",
+        "}"
     ],
-    "bin": "GuoheView.exe",
+    "post_install": [
+        "$csc = \"$env:WINDIR\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe\"",
+        "if (Test-Path $csc) {",
+        "    $src = \"$env:TEMP\\guoheview-noop.cs\"",
+        "    'class P { static void Main() {} }' | Set-Content $src -Encoding ASCII",
+        "    & $csc /nologo /target:winexe \"/out:$dir\\GuoheView-Updater.exe\" $src | Out-Null",
+        "    Remove-Item $src -Force -ErrorAction SilentlyContinue",
+        "}"
+    ],
+    "pre_uninstall": "Get-Process -Name 'GuoheView' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue",
     "shortcuts": [
         [
             "GuoheView.exe",
             "果核看图"
         ]
     ],
-    "persist": "config.ini",
+    "persist": [
+        "config.ini",
+        "plugins",
+        "portable.ini"
+    ],
     "checkver": {
-        "url": "https://rj.lovestu.com/download/gh_view",
-        "jsonpath": "$.data",
-        "regex": "\"version\":\\s*\"(?<version>[\\d.]+)\"[\\s\\S]*?\"id\":\\s*(?<id>\\d+)[^}]*?\\.7z\""
+        "script": [
+            "$response = Invoke-RestMethod -Uri 'https://rj.lovestu.com/download/gh_view'",
+            "$version = \"$($response.data.version).$($response.data.version_code)\"",
+            "$file = $response.data.files | Where-Object { $_.name -like '*.7z' }",
+            "return \"$version=====$($file.md5)=====$($file.url)\""
+        ],
+        "regex": "(.*)=====(?<md5>.*)=====https://rj\\.lovestu\\.com/(?<url>.*)"
     },
     "autoupdate": {
-        "url": "https://rj.lovestu.com/api/v1/release-files/$matchId/download#/dl.7z",
-        "hash": {
-            "url": "https://rj.lovestu.com/download/gh_view",
-            "jsonpath": "$.data.files[?(@.id == '$matchId')].md5"
+        "architecture": {
+            "64bit": {
+                "url": "https://rj.lovestu.com/$matchUrl#/dl.7z",
+                "hash": {
+                    "url": "https://httpbin.org/get?md5=$matchMd5",
+                    "jsonpath": "$.args.md5"
+                }
+            }
         }
     }
 }
