@@ -1,0 +1,51 @@
+{
+    "version": "0.4.1",
+    "description": "Fast, lightweight native Windows file explorer with tabs, dual pane, Git overlays, 3D/PDF quick look, archive browsing and a disk usage analyzer",
+    "homepage": "https://github.com/shixiaozhong/VeloFiles",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/shixiaozhong/VeloFiles/releases/download/v0.4.1/VeloFiles-0.4.1-windows-x86_64.zip",
+            "hash": "e53895fbb1e4d093259f54e9dc5886c3660186467c3eeca12627bf68e7c8923b",
+            "extract_dir": "VeloFiles"
+        }
+    },
+    "shortcuts": [
+        [
+            "VeloFiles.exe",
+            "VeloFiles"
+        ]
+    ],
+    "persist_external": [
+        [
+            "$env:AppData\\io.github.shixiaozhong.velofiles",
+            "data",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall"
+    ],
+    "notes": "VeloFiles can update itself in-app (Settings > About): turn off automatic updates and run 'scoop update velofiles'",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/shixiaozhong/VeloFiles/releases/download/v$version/VeloFiles-$version-windows-x86_64.zip",
+                "hash": {
+                    "url": "https://api.github.com/repos/shixiaozhong/VeloFiles/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='VeloFiles-$version-windows-x86_64.zip')].digest"
+                }
+            }
+        }
+    }
+}
