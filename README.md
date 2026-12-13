@@ -120,8 +120,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - Weidows-projects/scoop-3rd
 - ocodo/wezterm-alt-windows-icon-builds
 - TianXiaTech/scoop-txt
-- starise/Scoop-Confetti
 - seumsc/scoop-seu
+- starise/Scoop-Confetti
 - starise/Scoop-Gaming
 - iquiw/scoop-bucket
 - 42wim/scoop-bucket
@@ -141,9 +141,9 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - typst-community/scoop-bucket
 - p8rdev/scoop-portableapps
 - zeldrisho/scoop-bucket
-- Myraxion/Rojem-Scoop
 - HUMORCE/nuke
 - littleli/Scoop-littleli
+- Myraxion/Rojem-Scoop
 - bright-angel/scoop-bucket
 - Dicklesworthstone/scoop-bucket
 - Rinkerbel/scooped

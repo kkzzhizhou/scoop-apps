@@ -1,0 +1,60 @@
+{
+    "version": "3.1.4",
+    "description": "用笔记本自带无线网卡在 Windows 上原生收发 AirDrop（Intel、Realtek RTL8852CE、MediaTek MT7902）",
+    "homepage": "https://github.com/zheznanohana/nekodrop",
+    "license": "GPL-2.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/zheznanohana/nekodrop/releases/download/v3.1.4/nekodrop-3.1.4-setup.exe",
+            "hash": "063cf4bf016d06003335f5991aeed0355efd20b99e8b6d796f0cf3941cdf1d3b"
+        }
+    },
+    "innosetup": true,
+    "extract_dir": "{tmp}\\nekodrop-stage",
+    "shortcuts": [
+        [
+            "nekodrop.exe",
+            "nekodrop"
+        ]
+    ],
+    "post_install": [
+        "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+        "if ($isAdmin) {",
+        "    $stage = Join-Path $env:TEMP \"nekodrop-stage-$PID\"",
+        "    Copy-Item $dir $stage -Recurse -Force",
+        "    try {",
+        "        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$stage\\install.ps1\" -Target $dir -Modules auto",
+        "    } finally {",
+        "        Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue",
+        "    }",
+        "} else {",
+        "    Write-Host 'nekodrop system components were not installed (administrator privileges required).' -ForegroundColor Yellow",
+        "}"
+    ],
+    "pre_uninstall": [
+        "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+        "if ($isAdmin) {",
+        "    if (Get-Service 'NekoDropService' -ErrorAction SilentlyContinue) {",
+        "        Stop-Service 'NekoDropService' -Force -ErrorAction SilentlyContinue",
+        "    }",
+        "    Get-Process 'nekodrop', 'nekodrop-airdrop', 'nekodrop-radio*', 'awdld' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue",
+        "    $svcExe = Join-Path $dir 'nekodrop-service-rs.exe'",
+        "    if (Test-Path $svcExe) { & $svcExe --give-back }",
+        "    if ($cmd -eq 'uninstall' -and (Get-Service 'NekoDropService' -ErrorAction SilentlyContinue)) {",
+        "        sc.exe delete 'NekoDropService' | Out-Null",
+        "    }",
+        "}"
+    ],
+    "notes": [
+        "若安装时未以管理员身份运行，请复制安装目录到临时位置后以管理员身份运行 install.ps1 -Target \"$dir\" -Modules auto。",
+        "由于安装脚本会锁定目录权限以保护 LocalSystem 服务，后续更新或卸载请使用管理员终端。"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/zheznanohana/nekodrop/releases/download/v$version/nekodrop-$version-setup.exe"
+            }
+        }
+    }
+}
