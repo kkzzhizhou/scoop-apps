@@ -105,11 +105,12 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - NyaMisty/scoop_bucket_misty
 - WinApps-share/WinApps-bucket
 - Scoopforge/Extras-Plus
-- brian6932/dank-scoop
 - Small-Ku/turbo-bucket
 - kengwang/scoop-ctftools-bucket
+- brian6932/dank-scoop
 - ygguorun/scoop-bucket
 - noql-net/scoop
+- ocodo/wezterm-alt-windows-icon-builds
 - Velgus/Scoop-Portapps
 - aliesbelik/poldi
 - batkiz/backit
@@ -118,7 +119,6 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - mo-san/scoop-bucket
 - SayCV/scoop-cvp
 - Weidows-projects/scoop-3rd
-- ocodo/wezterm-alt-windows-icon-builds
 - TianXiaTech/scoop-txt
 - seumsc/scoop-seu
 - starise/Scoop-Confetti
@@ -141,9 +141,9 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - typst-community/scoop-bucket
 - p8rdev/scoop-portableapps
 - zeldrisho/scoop-bucket
+- Myraxion/Rojem-Scoop
 - HUMORCE/nuke
 - littleli/Scoop-littleli
-- Myraxion/Rojem-Scoop
 - bright-angel/scoop-bucket
 - Dicklesworthstone/scoop-bucket
 - Rinkerbel/scooped
@@ -158,8 +158,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - windedge/ladle-bucket
 - ShuguangSun/sgs-scoop-bucket
 - Locietta/sniffer
-- wanstarge/scoopx
 - plutotree/scoop-bucket
+- wanstarge/scoopx
 - younger-1/scoop-it
 - The-Simples/scoop-minecraft
 - jcwillox/scoop-python

@@ -1,0 +1,52 @@
+{
+    "version": "5.12.3.45538627-ecf7b820",
+    "description": "腾讯云推出的 AI Agent 办公助手，可自主规划并交付多模态复杂任务结果",
+    "homepage": "https://www.codebuddy.cn/work/",
+    "license": "Proprietary",
+    "architecture": {
+        "64bit": {
+            "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.12.3.45538627-ecf7b820.exe#/dl.7z",
+            "hash": "490454c9449a89bc65c183e782145d745a498bea862f5fd9c704a5d6795de160"
+        }
+    },
+    "pre_install": [
+        "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+        "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\`$R0\" -Force -Recurse -ErrorAction SilentlyContinue"
+    ],
+    "post_install": [
+        "$configDir = \"$env:USERPROFILE\\.workbuddy\"",
+        "$persistConfigDir = \"$persist_dir\\.workbuddy\"",
+        "if ((Test-Path $configDir) -and !(Get-Item $configDir -Force).LinkType) {",
+        "    warn \"$configDir already exists and is not managed by Scoop, user data will stay in %USERPROFILE%.\"",
+        "} else {",
+        "    if (Test-Path $configDir) { Remove-Item $configDir -Force }",
+        "    New-Item -ItemType Junction -Path $configDir -Target $persistConfigDir -Force | Out-Null",
+        "    info \"Created junction: %USERPROFILE%\\.workbuddy -> $persistConfigDir\"",
+        "}"
+    ],
+    "pre_uninstall": [
+        "$configDir = \"$env:USERPROFILE\\.workbuddy\"",
+        "if ((Test-Path $configDir) -and (Get-Item $configDir -Force).LinkType) {",
+        "    Remove-Item $configDir -Force",
+        "    info 'Removed junction: %USERPROFILE%\\.workbuddy (data kept in Scoop persist directory)'",
+        "}"
+    ],
+    "shortcuts": [
+        [
+            "WorkBuddy.exe",
+            "WorkBuddy"
+        ]
+    ],
+    "persist": ".workbuddy",
+    "checkver": {
+        "url": "https://www.codebuddy.cn/v2/update?platform=workbuddy-win32-x64-user",
+        "regex": "WorkBuddy-win32-x64-user-([\\d.]+(?:-[\\da-f]+)?)\\.exe"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-$version.exe#/dl.7z"
+            }
+        }
+    }
+}

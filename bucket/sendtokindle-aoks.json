@@ -9,7 +9,7 @@
     "installer": {
         "script": [
             "$ProgressPreference = 'SilentlyContinue'",
-            "$download = Get-Content \"$dir\\download.json\" -Raw | ConvertFrom-Json",
+            "$download = Invoke-RestMethod 'https://www.amazon.com/sendtokindle/download/pc'",
             "$installer = \"$dir\\SendToKindleForPC-installer.exe\"",
             "Invoke-WebRequest -Uri $download.downloadUrl -OutFile $installer -UseBasicParsing",
             "$signature = Get-AuthenticodeSignature $installer",
@@ -30,16 +30,54 @@
     ],
     "checkver": {
         "script": [
-            "$dl_url = (Invoke-RestMethod 'https://www.amazon.com/sendtokindle/download/pc').downloadUrl",
-            "$dl = cache_path 'SendToKindle' 'unknown' 'https://www.amazon.com/sendtokindle/download/pc'",
-            "$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest $dl_url -OutFile $dl -UseBasicParsing | Out-Null",
-            "$version = (Get-Item $dl).VersionInfo.ProductVersion",
-            "Remove-Item $dl -Force",
-            "return $version"
+            "$ProgressPreference = 'SilentlyContinue'",
+            "$u = (Invoke-RestMethod 'https://www.amazon.com/sendtokindle/download/pc').downloadUrl",
+            "function Get-Range([long]$Start, [long]$End) {",
+            "    $req = [Net.HttpWebRequest]::Create($u)",
+            "    $req.AddRange($Start, $End)",
+            "    $stream = $req.GetResponse().GetResponseStream()",
+            "    $ms = New-Object IO.MemoryStream",
+            "    $stream.CopyTo($ms)",
+            "    ,$ms.ToArray()",
+            "}",
+            "$h = Get-Range 0 4095",
+            "$pe = [BitConverter]::ToInt32($h, 0x3C)",
+            "$n = [BitConverter]::ToUInt16($h, $pe + 6)",
+            "$o = [BitConverter]::ToUInt16($h, $pe + 20)",
+            "$st = $pe + 24 + $o",
+            "for ($i = 0; $i -lt $n; $i++) {",
+            "    $e = $st + $i * 40",
+            "    if ([Text.Encoding]::ASCII.GetString($h, $e, 8).Trim([char]0) -eq '.rsrc') {",
+            "        $va = [BitConverter]::ToUInt32($h, $e + 12)",
+            "        $sz = [BitConverter]::ToUInt32($h, $e + 16)",
+            "        $ptr = [BitConverter]::ToUInt32($h, $e + 20)",
+            "    }",
+            "}",
+            "if (-not $va) { throw 'No .rsrc section in installer.' }",
+            "$r = Get-Range $ptr ($ptr + $sz - 1)",
+            "function Get-Child([int]$Off, [uint32]$Id = 0, [switch]$First) {",
+            "    $count = [BitConverter]::ToUInt16($r, $Off + 12) + [BitConverter]::ToUInt16($r, $Off + 14)",
+            "    for ($i = 0; $i -lt $count; $i++) {",
+            "        $e = $Off + 16 + $i * 8",
+            "        if ($First -or [BitConverter]::ToUInt32($r, $e) -eq $Id) {",
+            "            $d = [BitConverter]::ToUInt32($r, $e + 4)",
+            "            return [pscustomobject]@{ Sub = (($d -band 0x80000000) -ne 0); Off = ($d -band 0x7FFFFFFF) }",
+            "        }",
+            "    }",
+            "}",
+            "$t = Get-Child 0 16",
+            "$nm = Get-Child $t.Off 1",
+            "$lg = Get-Child $nm.Off -First",
+            "$blob = [BitConverter]::ToUInt32($r, $lg.Off) - $va",
+            "$p = $blob + 40",
+            "if (('{0:X8}' -f [BitConverter]::ToUInt32($r, $p)) -ne 'FEEF04BD') { throw 'Unexpected VS_VERSION_INFO layout.' }",
+            "$vms = [BitConverter]::ToUInt32($r, $p + 8)",
+            "$vls = [BitConverter]::ToUInt32($r, $p + 12)",
+            "'{0}.{1}.{2}.{3}' -f ($vms -shr 16 -band 0xFFFF), ($vms -band 0xFFFF), ($vls -shr 16 -band 0xFFFF), ($vls -band 0xFFFF)"
         ],
         "regex": "(.+)"
     },
     "autoupdate": {
-        "url": "https://www.amazon.com/sendtokindle/download/pc#/download.json"
+        "bin": "SendToKindle.exe"
     }
 }

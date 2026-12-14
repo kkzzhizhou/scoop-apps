@@ -1,16 +1,26 @@
 {
+    "version": "5.5.1.0",
+    "description": "A unlimited speed multifunctional remote control software",
     "homepage": "https://www.todesk.com/",
-    "description": "An unlimited speed multifunctional remote control software",
-    "version": "5.5.0.0",
-    "license": "Proprietary",
-    "url": "https://dl.todesk.com/windows/ToDesk_Setup.exe#/dl.7z",
-    "hash": "379d349376bd6bc1078b0483608c131d5568582947f799483599b6fe8237d2ab",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://www.todesk.com/licence.html"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://update.todesk.com/irrigation/ToDesk_Setup_5.5.1.0_x64.exe#/dl.7z",
+            "hash": "3a5f593cac701a8215d16612b6356aeb34068220f3d54dde43292760385b3fc4",
+            "installer": {
+                "script": "Expand-7ZipArchive \"$dir\\app64.7z\" \"$dir\" -Removal"
+            }
+        }
+    },
     "pre_install": [
         "if (!(Test-Path \"$persist_dir\\config.ini\")) {",
         "    New-Item -Force -Path \"$persist_dir\\config.ini\" -ItemType File -Value \"[ConfigInfo]`nautoStart=0\" | Out-Null",
         "}"
     ],
-    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\",\"$dir\\uninst.exe\" -Force -Recurse",
+    "post_install": "Remove-Item -Path \"$dir\\`$PLUGINSDIR\",\"$dir\\app*.7z\",\"$dir\\uninst.exe\" -Force -Recurse",
     "shortcuts": [
         [
             "ToDesk.exe",
@@ -21,11 +31,21 @@
         "Logs",
         "config.ini"
     ],
+    "pre_uninstall": [
+        "if ($cmd -eq 'uninstall') {",
+        "    # -RunAs 在已经提权时不会再弹 UAC",
+        "    Invoke-ExternalCommand -FilePath sc.exe -ArgumentList @('delete', 'ToDesk_Service') -Quiet -RunAs",
+        "}"
+    ],
     "checkver": {
-        "url": "https://update.todesk.com/windows/uplog.html",
-        "regex": ">([\\d.]+)</div>"
+        "url": "https://www.todesk.com/download.html",
+        "regex": "win_link_gray:\"[^\"]*ToDesk_([\\d.]+)\\.exe\""
     },
     "autoupdate": {
-        "url": "https://dl.todesk.com/windows/ToDesk_Setup.exe#/dl.7z"
+        "architecture": {
+            "64bit": {
+                "url": "https://update.todesk.com/irrigation/ToDesk_Setup_$version_x64.exe#/dl.7z"
+            }
+        }
     }
 }

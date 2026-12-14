@@ -1,23 +1,23 @@
 {
-    "version": "3.69.1",
+    "##": [
+        "FileZilla prohibits package managers from downloading from their servers, and their site returns an",
+        "encrypted download page with short-lived CDN tokens to automated clients. Same workaround as scoop-extras:",
+        "use the Chocolatey package (https://github.com/ScoopInstaller/Extras/issues/9179)."
+    ],
+    "version": "3.72.1",
     "description": "Fast and reliable cross-platform FTP, FTPS and SFTP client with lots of useful features and an intuitive graphical user interface.",
     "homepage": "https://filezilla-project.org/",
     "license": "GPL-2.0-or-later",
-    "useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/115.0",
-    "architecture": {
-        "64bit": {
-            "url": "https://download.filezilla-project.org/client/FileZilla_3.69.1_win64.zip",
-            "useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/115.0",
-            "hash": "fe552a2fe7e13939ef15b3d3b735e96b676e4be4e6f94a0bf3578f7ce23203c3"
-        },
-        "32bit": {
-            "url": "https://download.filezilla-project.org/client/FileZilla_3.69.1_win32.zip",
-            "useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/115.0",
-            "hash": "fe552a2fe7e13939ef15b3d3b735e96b676e4be4e6f94a0bf3578f7ce23203c3"
-        }
-    },
-    "extract_dir": "FileZilla-3.69.1",
+    "url": "https://packages.chocolatey.org/filezilla.3.72.1.nupkg",
+    "hash": "b2f058831a72a522b1230c5e2230ff4dc5cc107bd1d00bf89babf55e00a840e5",
+    "extract_dir": "tools",
     "pre_install": [
+        "# Drop the Chocolatey helper scripts, they are not part of the application",
+        "Get-ChildItem -Path $dir -File | Where-Object Name -NotLike '*-setup.exe' | Remove-Item -Force",
+        "# Keep the installer matching the requested architecture and always name it 'setup.exe'",
+        "$other = if ($architecture -eq '32bit') { 'win64' } else { 'win32' }",
+        "Get-ChildItem -Path $dir -Filter \"*$other-setup.exe\" | Remove-Item -Force",
+        "Get-ChildItem -Path $dir -Filter '*-setup.exe' | Rename-Item -NewName 'setup.exe'",
         "@'",
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?>",
         "<FileZilla3>",
@@ -44,6 +44,11 @@
         "    Rename-Item \"$oldfzdefault\" \"fzdefaults.xml.bak\"",
         "}"
     ],
+    "installer": {
+        "script": [
+            "Expand-7zipArchive -Path \"$dir\\setup.exe\" -DestinationPath $dir -Switches '-xr!$* -xr!unins*' -Removal"
+        ]
+    },
     "bin": "filezilla.exe",
     "shortcuts": [
         [
@@ -53,30 +58,14 @@
     ],
     "persist": "config",
     "checkver": {
-        "script": [
-            "# FileZilla try's to ensure their web site gets visitors so we are forced to use a script to get the version number",
-            "$url = 'https://filezilla-project.org/download.php?show_all=1'",
-            "$regex = \"<p>The latest stable version of FileZilla Client is ([\\d\\.]+)</p>\"",
-            "$userAgent = $([Microsoft.PowerShell.Commands.PSUserAgent]::Firefox)",
-            "$myIWR = $(Invoke-WebRequest -UserAgent $userAgent $url).RawContent",
-            "if(!($myIWR -match $regex)) { error \"Could match '$regex' on '$url'\"; return }",
-            "Write-Output $matches[0]"
-        ],
-        "regex": "([\\d.]+)"
+        "url": "https://community.chocolatey.org/packages/filezilla",
+        "regex": "FileZilla <span>([\\d.]+)<"
     },
     "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://download.filezilla-project.org/client/FileZilla_$version_win64.zip"
-            },
-            "32bit": {
-                "url": "https://download.filezilla-project.org/client/FileZilla_$version_win32.zip"
-            }
-        },
-        "useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/115.0",
+        "url": "https://packages.chocolatey.org/filezilla.$version.nupkg",
         "hash": {
-            "url": "$baseurl/FileZilla_$version.sha512"
-        },
-        "extract_dir": "FileZilla-$version"
+            "url": "https://community.chocolatey.org/packages/filezilla/$version",
+            "regex": "$sha256.*?$basename"
+        }
     }
 }
