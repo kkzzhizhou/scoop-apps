@@ -7,11 +7,11 @@
     "architecture": {
         "64bit": {
             "url": "https://hermes-assets.nousresearch.com/releases/tag/rc.5-v1.0.4/HermesBundled-1.0.4-win-x64.msix#/dl.zip",
-            "hash": "PENDING"
+            "hash": "5e630303188b027e467c7d34a84ef7f0085aa95a4df02f0115beb30c74942b9b"
         },
         "arm64": {
             "url": "https://hermes-assets.nousresearch.com/releases/tag/rc.5-v1.0.4/HermesBundled-1.0.4-win-arm64.msix#/dl.zip",
-            "hash": "PENDING"
+            "hash": "473c0f19120f8c4cd99b97e3d2602f9c3fb6c321d40cbab889bf8cde974a06ad"
         }
     },
     "extract_dir": "app",
@@ -41,11 +41,19 @@
     ],
     "pre_uninstall": [
         "$appDir = Split-Path $dir -Parent",
-        "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like \"$appDir\\*\" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
-        "Start-Sleep -Milliseconds 500"
+        "$deadline = (Get-Date).AddSeconds(10)",
+        "do {",
+        "    $procs = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like \"$appDir\\*\" })",
+        "    $procs | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
+        "    if ($procs) { Start-Sleep -Milliseconds 500 }",
+        "} while ($procs -and (Get-Date) -lt $deadline)"
     ],
     "uninstaller": {
-        "script": "if ((Get-ItemProperty 'HKCU:\\Software\\Classes\\hermes\\shell\\open\\command' -ErrorAction SilentlyContinue).'(default)' -like \"*$dir*\") { Remove-Item 'HKCU:\\Software\\Classes\\hermes' -Recurse -Force }"
+        "script": [
+            "$appDir = Split-Path $dir -Parent",
+            "$key = 'HKCU:\\Software\\Classes\\hermes\\shell\\open\\command'",
+            "if ((Get-ItemProperty $key -ErrorAction SilentlyContinue).'(default)' -like \"*$appDir\\*\") { Remove-Item 'HKCU:\\Software\\Classes\\hermes' -Recurse -Force }"
+        ]
     },
     "notes": [
         "Requires Windows 11 22H2 (10.0.22621.0) or later on x64 or ARM64.",

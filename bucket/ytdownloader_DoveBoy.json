@@ -1,0 +1,57 @@
+{
+    "version": "4.2.0",
+    "description": "Desktop App for downloading Videos and Audios from hundreds of sites",
+    "homepage": "https://aandrew-me.github.io/ytDownloader/",
+    "license": {
+        "identifier": "GPL-3.0 license",
+        "url": "https://github.com/aandrew-me/ytDownloader#GPL-3.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/aandrew-me/ytDownloader/releases/download/v4.2.0/YTDownloader_Win.exe#/dl.7z",
+            "hash": "sha512:72ac446bf0880dbf3d1ea50a45e4b8ddac1d01acaed3a51b5d099903e1ca820f0038101c34b4ca0d37f32cd2f04229c007dd81a49b568f7abd7ea2b1c74cf0b0",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\" -Force -Recurse"
+            ]
+        }
+    },
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:APPDATA\\ytdownloader\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\ytdownloader\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "YTDownloader.exe",
+    "shortcuts": [
+        [
+            "YTDownloader.exe",
+            "YTDownloader"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/aandrew-me/ytDownloader/releases",
+        "jp": "$[0].assets[*].browser_download_url",
+        "regex": "/releases/download/v([\\d.]+)/YTDownloader_Win"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/aandrew-me/ytDownloader/releases/download/v$version/YTDownloader_Win.exe#/dl.7z"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/latest.yml",
+            "regex": "sha512:\\s+$base64"
+        }
+    }
+}

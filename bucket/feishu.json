@@ -1,46 +1,50 @@
 {
-    "version": "8.10.10",
-    "description": "Connect with teammates anytime and anywhere",
+    "version": "8.11.12",
+    "description": "飞书",
     "homepage": "https://www.feishu.cn/",
     "license": {
-        "identifier": "EULA",
-        "url": "https://www.feishu.cn/en/terms"
+        "identifier": "Freeware"
     },
-    "architecture": {
-        "64bit": {
-            "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/377680a3/Feishu-win32_x64-8.10.10-signed.exe#/feishu-8.10.10.7z",
-            "hash": "md5:df43060f3d52f2ce7f40ccce49eb24c7"
-        },
-        "32bit": {
-            "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/721eb8c5/Feishu-win32_ia32-8.10.10-signed.exe#/feishu-8.10.10.7z",
-            "hash": "md5:48c24027d02e942d9984f549f542a924"
-        }
-    },
-    "extract_to": "app",
     "shortcuts": [
         [
-            "app/Feishu.exe",
-            "Feishu"
+            "Feishu.exe",
+            "飞书"
         ]
     ],
+    "architecture": {
+        "64bit": {
+            "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/cdd43d1a/Feishu-win32_x64-8.11.12-signed.exe#/dl.7z",
+            "hash": "md5:4ab1a10c32bdfb594931ad808b3d7c06"
+        },
+        "32bit": {
+            "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/df17107c/Feishu-win32_ia32-8.11.12-signed.exe#/dl.7z",
+            "hash": "md5:8a670f939c034aae21aa6ff837f50df2"
+        }
+    },
     "checkver": {
-        "url": "https://www.feishu.cn/api/downloads",
-        "regex": "(?sm)Windows.*?https://(?<path>[\\w.-/].*?)/Feishu.*?-(?<version>[\\d.]+).*?.exe.*?Windows_x64.*?https://(?<pathx>[\\w.-/].*?)/Feishu"
+        "script": [
+            "$url = 'https://www.feishu.cn/api/downloads'",
+            "$dl = cache_path 'feishu' 'unknown' $url",
+            "Invoke-WebRequest $url -OutFile $dl",
+            "$it = (parse_json $dl).versions[0]",
+            "$it.Windows_x64.download_link + '|' + $it.Windows.download_link"
+        ],
+        "regex": "/(?<xid>[\\d\\w]+)/Feishu-win32_x64.+\\|.+/(?<id>[\\d\\w]+)/Feishu-win32_ia32-([\\d\\.]+)\\-signed\\.exe"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://$matchPathx/Feishu-win32_x64-$version-signed.exe#/feishu-$version.7z",
+                "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/$matchXid/Feishu-win32_x64-$version-signed.exe#/dl.7z",
                 "hash": {
                     "url": "https://www.feishu.cn/api/downloads",
-                    "jsonpath": "$.versions.Windows_x64.hash"
+                    "jp": "$.versions.Windows_x64.hash"
                 }
             },
             "32bit": {
-                "url": "https://$matchPath/Feishu-win32_ia32-$version-signed.exe#/feishu-$version.7z",
+                "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/$matchId/Feishu-win32_ia32-$version-signed.exe#/dl.7z",
                 "hash": {
                     "url": "https://www.feishu.cn/api/downloads",
-                    "jsonpath": "$.versions.Windows.hash"
+                    "jp": "$.versions.Windows.hash"
                 }
             }
         }

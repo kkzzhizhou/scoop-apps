@@ -1,0 +1,48 @@
+{
+    "version": "16.0.0",
+    "description": "阅竹 (formerly 潮汐阅读), a cross-platform e-book reader for TXT and EPUB files.",
+    "homepage": "https://tidereader.com/zh",
+    "license": "Proprietary",
+    "architecture": {
+        "64bit": {
+            "url": "https://xopenbeta.com/data/app/%E6%BD%AE%E6%B1%90%E9%98%85%E8%AF%BB/packages/0.0.7/Windows/%E6%BD%AE%E6%B1%90%E9%98%85%E8%AF%BB.exe#/setup.exe",
+            "hash": "5121c84b752b0d7d0207c6a0d0f481a752e2684140f22dc9958aaef92d745bec"
+        }
+    },
+    "pre_install": [
+        "Expand-7zipArchive \"$dir\\setup.exe\" \"$dir\" -Switches '-ir!app-64.7z' -Removal",
+        "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\" -Removal"
+    ],
+    "shortcuts": [
+        [
+            "阅竹.exe",
+            "阅竹 (潮汐阅读)"
+        ]
+    ],
+    "checkver": {
+        "url": "https://xopenbeta.com/project/%E6%BD%AE%E6%B1%90%E9%98%85%E8%AF%BB",
+        "script": [
+            "$path = $page.Replace('\\u002F', '/')",
+            "if ($path -notmatch 'data/app/潮汐阅读/packages/([0-9.]+)/Windows/潮汐阅读\\.exe') { throw 'Windows package not found' }",
+            "$package = $Matches[1]",
+            "$stub = [IO.Path]::GetTempFileName()",
+            "try {",
+            "    curl.exe -fsSL --range 0-524287 --max-filesize 524288 --max-time 90 -o $stub \"https://xopenbeta.com/data/app/%E6%BD%AE%E6%B1%90%E9%98%85%E8%AF%BB/packages/$package/Windows/%E6%BD%AE%E6%B1%90%E9%98%85%E8%AF%BB.exe\"",
+            "    if ($LASTEXITCODE) { throw 'Windows installer download failed' }",
+            "    $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($stub).ProductVersion",
+            "    if ($version -notmatch '^\\d+(?:\\.\\d+){1,3}$') { throw 'Missing or invalid Windows installer version' }",
+            "    \"$version $package\"",
+            "} finally {",
+            "    Remove-Item -LiteralPath $stub -Force",
+            "}"
+        ],
+        "regex": "^([\\d.]+) (?<package>[\\d.]+)$"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://xopenbeta.com/data/app/%E6%BD%AE%E6%B1%90%E9%98%85%E8%AF%BB/packages/$matchPackage/Windows/%E6%BD%AE%E6%B1%90%E9%98%85%E8%AF%BB.exe#/setup.exe"
+            }
+        }
+    }
+}

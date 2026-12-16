@@ -1,0 +1,57 @@
+{
+    "version": "0.13.1",
+    "description": "A fast file explorer for Windows (extracted from the official setup).",
+    "homepage": "https://github.com/Koimsurai/Arke",
+    "license": "AGPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.13.1/arke-0.13.1-setup.exe",
+            "hash": "a7ec6c8930b00c75c228f938f39ec55860e6604ea4e7737ba3282764c0e19222"
+        },
+        "arm64": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.13.1/arke-0.13.1-arm64-setup.exe",
+            "hash": "9ee9b4a1b7e32e28eac43543e22b4d32698557b564de83784ba9edfaac6a7fa1"
+        }
+    },
+    "innosetup": true,
+    "bin": [
+        [
+            "arke.exe",
+            "arke"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "arke.exe",
+            "Arke"
+        ]
+    ],
+    "pre_uninstall": [
+        "if ($cmd -eq 'uninstall') {",
+        "    $arkeArgs = @('--uninstall', '--quiet')",
+        "    $scope = if ($global) { ' --global' } else { '' }",
+        "    $retry = \"scoop uninstall arke-np$scope\"",
+        "    if ($purge) { $retry += ' --purge' } else { $arkeArgs += '--keep-settings' }",
+        "    $arke = Start-Process \"$dir\\arke.exe\" -ArgumentList $arkeArgs -Wait -PassThru",
+        "    if ($arke.ExitCode -ne 0) {",
+        "        warn 'Arke could not undo everything it set up (for example the search service, if its administrator prompt was declined).'",
+        "        warn \"To finish, run 'scoop install arke-np$scope', then '$retry' again.\"",
+        "    }",
+        "}"
+    ],
+    "notes": "Arke keeps settings in %APPDATA%\\Arke, shared with the portable package. Use either arke or arke-np.",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-setup.exe"
+            },
+            "arm64": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-arm64-setup.exe"
+            }
+        },
+        "hash": {
+            "url": "$url.sha256"
+        }
+    }
+}

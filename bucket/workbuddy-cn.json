@@ -1,44 +1,51 @@
 {
-    "version": "5.13.1.46203104",
-    "description": "A full-scenario AI workbench from Tencent. (China version)",
-    "homepage": "https://www.codebuddy.cn",
-    "license": {
-        "identifier": "Proprietary",
-        "url": "https://www.codebuddy.cn/document/term"
-    },
+    "version": "5.13.1.46203104-61cd03a9",
+    "description": "腾讯云推出的 AI Agent 办公助手，可自主规划并交付多模态复杂任务结果",
+    "homepage": "https://www.codebuddy.cn/work/",
+    "license": "Proprietary",
     "architecture": {
         "64bit": {
             "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.13.1.46203104-61cd03a9.exe#/dl.7z",
             "hash": "81de6aa9598cd65f5f3456553d17e80184ed20d0fbd8fb247dace64d967c3131"
         }
     },
-    "installer": {
-        "script": [
-            "Get-Item \"$dir\\`$PLUGINSDIR\\app*.7z\" | Select-Object -First 1 | Expand-7zipArchive -DestinationPath $dir",
-            "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse -ErrorAction Ignore",
-            "$verDir = (Get-ChildItem \"$dir\\versions\" -Directory | Select-Object -First 1).Name",
-            "& \"$dir\\WorkBuddy.exe\" --wb-activation-initialize $verDir",
-            "$q = [char]34",
-            "$vbs = @('Dim args, i', 'For i = 0 To WScript.Arguments.Count - 1', \"  args = args & ${q} ${q}${q}${q} & WScript.Arguments(i) & ${q}${q}${q}${q}\", 'Next', \"CreateObject(${q}WScript.Shell${q}).Run ${q}${q}${q}$dir\\WorkBuddy.exe${q}${q}${q} & args, 1, False\")",
-            "Set-Content -Path \"$dir\\WorkBuddy.vbs\" -Value $vbs -Encoding ASCII"
-        ]
-    },
+    "pre_install": [
+        "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+        "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\`$R0\" -Force -Recurse -ErrorAction SilentlyContinue"
+    ],
+    "post_install": [
+        "$configDir = \"$env:USERPROFILE\\.workbuddy\"",
+        "$persistConfigDir = \"$persist_dir\\.workbuddy\"",
+        "if ((Test-Path $configDir) -and !(Get-Item $configDir -Force).LinkType) {",
+        "    warn \"$configDir already exists and is not managed by Scoop, user data will stay in %USERPROFILE%.\"",
+        "} else {",
+        "    if (Test-Path $configDir) { Remove-Item $configDir -Force }",
+        "    New-Item -ItemType Junction -Path $configDir -Target $persistConfigDir -Force | Out-Null",
+        "    info \"Created junction: %USERPROFILE%\\.workbuddy -> $persistConfigDir\"",
+        "}"
+    ],
+    "pre_uninstall": [
+        "$configDir = \"$env:USERPROFILE\\.workbuddy\"",
+        "if ((Test-Path $configDir) -and (Get-Item $configDir -Force).LinkType) {",
+        "    Remove-Item $configDir -Force",
+        "    info 'Removed junction: %USERPROFILE%\\.workbuddy (data kept in Scoop persist directory)'",
+        "}"
+    ],
     "shortcuts": [
         [
-            "WorkBuddy.vbs",
-            "WorkBuddy",
-            "",
-            "WorkBuddy.exe"
+            "WorkBuddy.exe",
+            "WorkBuddy"
         ]
     ],
+    "persist": ".workbuddy",
     "checkver": {
         "url": "https://www.codebuddy.cn/v2/update?platform=workbuddy-win32-x64-user",
-        "regex": "WorkBuddy-win32-x64-user-(?<version>\\d+(?:\\.\\d+)+)-(?<sha>[0-9a-f]+).exe"
+        "regex": "WorkBuddy-win32-x64-user-([\\d.]+(?:-[\\da-f]+)?)\\.exe"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-$version-$matchSha.exe#/dl.7z"
+                "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-$version.exe#/dl.7z"
             }
         }
     }

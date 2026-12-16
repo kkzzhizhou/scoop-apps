@@ -1,5 +1,5 @@
 {
-    "version": "15.8.3.19819",
+    "version": "16.8.0.34767-16.8.0.33445",
     "description": "Sunlogin by Oray",
     "homepage": "https://sunlogin.oray.com/",
     "license": {
@@ -7,65 +7,64 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://down.oray.com/sunlogin/windows/SunloginClient_15.8.3.19819_x64.exe",
-            "hash": "md5:275c7ab02897ef0599cb8044f58c6097",
-            "shortcuts": [
-                [
-                    "SunloginClient_15.8.3.19819_x64.exe",
-                    "Sunlogin"
-                ]
-            ]
+            "url": "https://dl.oray.com/sl/windows/AweSun_16.8.0.34767_x64.exe#/no-referer-sourceforge.net/SunloginClient.exe",
+            "hash": "md5:841c123810222f1443e02c2daf997e55"
         },
         "32bit": {
-            "url": "https://down.oray.com/sunlogin/windows/SunloginClient_15.8.3.19819.exe",
-            "hash": "md5:275c7ab02897ef0599cb8044f58c6097",
-            "shortcuts": [
-                [
-                    "SunloginClient_15.8.3.19819.exe",
-                    "Sunlogin"
-                ]
-            ]
+            "url": "https://dl.oray.com/sl/windows/AweSun_16.8.0.33445_x86.exe#/no-referer-sourceforge.net/SunloginClient.exe",
+            "hash": "md5:4c952644ccff1d3282fab4eb49093174"
         }
     },
     "installer": {
         "script": [
+            "$exe = Get-Item -LiteralPath \"$dir\\SunloginClient.exe\"",
+            "$signature = Get-AuthenticodeSignature -LiteralPath $exe.FullName",
+            "if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'SERIALNUMBER=91310110787862412B\\b') { throw 'Invalid Sunlogin publisher signature' }",
+            "$build = $exe.VersionInfo.ProductVersion",
+            "$expected = if ($architecture -eq '64bit') { $version.Split('-')[0] } else { $version.Split('-')[1] }",
+            "if ($build -ne $expected) { throw \"Expected Sunlogin $expected, got $build\" }",
             "$path = 'HKCU:\\Software\\Oray\\SunLogin\\SunloginClient'",
-            "New-Item $path -ErrorAction SilentlyContinue -Force | Out-Null",
-            "New-ItemProperty -Path $path -Name \"${version}_IsRunSeted\" -Value \"1\" -PropertyType String -ErrorAction SilentlyContinue"
+            "if (!(Test-Path -LiteralPath $path)) { New-Item -Path $path -ErrorAction Stop | Out-Null }",
+            "New-ItemProperty -LiteralPath $path -Name \"${build}_IsRunSeted\" -Value '1' -PropertyType String -Force -ErrorAction Stop | Out-Null"
         ]
     },
+    "shortcuts": [
+        [
+            "SunloginClient.exe",
+            "Sunlogin"
+        ]
+    ],
     "checkver": {
         "url": "https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=1",
-        "jp": "$.downloadurl",
-        "re": "/SunloginClient_([\\d\\.]+)_(?<arch>[Xx\\d]+)"
+        "script": [
+            "# Oray rejects Scoop's Referer. The local sourceforge.net fragment suppresses it for both native and aria2 downloads.",
+            "$x64 = $page | ConvertFrom-Json",
+            "$x86 = Invoke-RestMethod 'https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=0' -TimeoutSec 30 -ErrorAction Stop",
+            "if ($x64.isx64 -ne $true -or $x86.isx64 -ne $false) { throw 'Unexpected Sunlogin architecture' }",
+            "foreach ($release in $x64, $x86) {",
+            "    if ($release.isvalid -ne $true -or $release.versiontype -ne 'stable' -or $release.md5 -notmatch '^[a-f0-9]{32}$') { throw 'Invalid Sunlogin release metadata' }",
+            "    $arch = if ($release.isx64) { 'x64' } else { 'x86' }",
+            "    if ($release.downloadurl -notmatch '^https://[\\w-]+\\.oray\\.com/sl/windows/[\\w.-]+_(\\d+(?:\\.\\d+){3})_(x64|x86)\\.exe$' -or $Matches[1] -ne $release.versionno -or $Matches[2] -ne $arch) { throw 'Sunlogin filename does not match release' }",
+            "}",
+            "\"$($x64.versionno)-$($x86.versionno) $($x64.downloadurl.Split('/')[-1]) $($x86.downloadurl.Split('/')[-1])\""
+        ],
+        "regex": "^(\\d+(?:\\.\\d+){3}-\\d+(?:\\.\\d+){3}) (?<win64>[\\w.-]+\\.exe) (?<win32>[\\w.-]+\\.exe)$"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://down.oray.com/sunlogin/windows/SunloginClient_$version_$matchArch.exe",
+                "url": "https://dl.oray.com/sl/windows/$matchWin64#/no-referer-sourceforge.net/SunloginClient.exe",
                 "hash": {
                     "url": "https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=1",
                     "jp": "$.md5"
-                },
-                "shortcuts": [
-                    [
-                        "SunloginClient_$version_$matchArch.exe",
-                        "Sunlogin"
-                    ]
-                ]
+                }
             },
             "32bit": {
-                "url": "https://down.oray.com/sunlogin/windows/SunloginClient_$version.exe",
+                "url": "https://dl.oray.com/sl/windows/$matchWin32#/no-referer-sourceforge.net/SunloginClient.exe",
                 "hash": {
                     "url": "https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=0",
                     "jp": "$.md5"
-                },
-                "shortcuts": [
-                    [
-                        "SunloginClient_$version.exe",
-                        "Sunlogin"
-                    ]
-                ]
+                }
             }
         }
     }

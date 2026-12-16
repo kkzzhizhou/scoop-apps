@@ -1,0 +1,97 @@
+{
+    "version": "0.13.15",
+    "description": "An extremely fast Python package installer and resolver, written in Rust.",
+    "homepage": "https://docs.astral.sh/uv/",
+    "license": "Apache-2.0|MIT",
+    "notes": "Respects existing UV_* environment variables; unset variables fall back to '$persist_dir'.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-x86_64-pc-windows-msvc.zip",
+            "hash": "acd56d3aa1f34368c52f7f5d3230abdf3e17f43247c396c0096821f5219b5c6c"
+        },
+        "32bit": {
+            "url": "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-i686-pc-windows-msvc.zip",
+            "hash": "912222513e08b4a410b07a06228b2d14dd62537737a45195215cda59c0578c68"
+        },
+        "arm64": {
+            "url": "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-aarch64-pc-windows-msvc.zip",
+            "hash": "3992b7145b046670430ef0b7797c6df30072f934c944cc3cd0ef67630eef2055"
+        }
+    },
+    "bin": [
+        "uv.exe",
+        "uvx.exe",
+        "uvw.exe"
+    ],
+    "post_install": [
+        "$testSet = {",
+        "    param([string]$Name)",
+        "    $u = Get-EnvVar -Name $Name -Global:$global",
+        "    $m = if (-not $global) { Get-EnvVar -Name $Name -Global } else { $null }",
+        "    $p = [Environment]::GetEnvironmentVariable($Name, 'Process')",
+        "    return (-not [string]::IsNullOrWhiteSpace($u)) -or (-not [string]::IsNullOrWhiteSpace($m)) -or (-not [string]::IsNullOrWhiteSpace($p))",
+        "}",
+        "$uvDefaults = [ordered]@{",
+        "    UV_CACHE_DIR          = \"$persist_dir\\cache\"",
+        "    UV_PYTHON_INSTALL_DIR = \"$persist_dir\\python\\versions\"",
+        "    UV_TOOL_DIR           = \"$persist_dir\\tools\\versions\"",
+        "}",
+        "$uvDefaults.GetEnumerator() | ForEach-Object {",
+        "    if (-not (& $testSet $_.Key)) {",
+        "        Set-EnvVar -Name $_.Key -Value $_.Value -Global:$global",
+        "        Set-Content \"env:\\$($_.Key)\" $_.Value",
+        "    }",
+        "}",
+        "$uvBinPairs = @(",
+        "    @{ Bin = 'UV_PYTHON_BIN_DIR'; Dir = 'UV_PYTHON_INSTALL_DIR'; DirFallback = \"$persist_dir\\python\\versions\"; Path = \"$persist_dir\\python\\shims\" },",
+        "    @{ Bin = 'UV_TOOL_BIN_DIR'; Dir = 'UV_TOOL_DIR'; DirFallback = \"$persist_dir\\tools\\versions\"; Path = \"$persist_dir\\tools\\shims\" }",
+        ")",
+        "foreach ($pair in $uvBinPairs) {",
+        "    $dirVal = Get-EnvVar -Name $pair.Dir -Global:$global",
+        "    $dirCustomized = (& $testSet $pair.Dir) -and ($dirVal -ne $pair.DirFallback)",
+        "    if ((-not $dirCustomized) -and (-not (& $testSet $pair.Bin))) {",
+        "        Set-EnvVar -Name $pair.Bin -Value $pair.Path -Global:$global",
+        "        Set-Content \"env:\\$($pair.Bin)\" $pair.Path",
+        "        Add-Path -Path $pair.Path -Global:$global -Force",
+        "    }",
+        "}"
+    ],
+    "pre_uninstall": [
+        "$uvDefaults = [ordered]@{",
+        "    UV_CACHE_DIR          = \"$persist_dir\\cache\"",
+        "    UV_PYTHON_BIN_DIR     = \"$persist_dir\\python\\shims\"",
+        "    UV_PYTHON_INSTALL_DIR = \"$persist_dir\\python\\versions\"",
+        "    UV_TOOL_BIN_DIR       = \"$persist_dir\\tools\\shims\"",
+        "    UV_TOOL_DIR           = \"$persist_dir\\tools\\versions\"",
+        "}",
+        "$uvDefaults.GetEnumerator() | ForEach-Object {",
+        "    if ((Get-EnvVar -Name $_.Key -Global:$global) -eq $_.Value) {",
+        "        Set-EnvVar -Name $_.Key -Value $null -Global:$global",
+        "    }",
+        "    if ([Environment]::GetEnvironmentVariable($_.Key, 'Process') -eq $_.Value) {",
+        "        Remove-Item \"env:\\$($_.Key)\" -ErrorAction SilentlyContinue",
+        "    }",
+        "}",
+        "Remove-Path -Path \"$persist_dir\\tools\\shims\" -Global:$global",
+        "Remove-Path -Path \"$persist_dir\\python\\shims\" -Global:$global"
+    ],
+    "checkver": {
+        "github": "https://github.com/astral-sh/uv"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-x86_64-pc-windows-msvc.zip"
+            },
+            "32bit": {
+                "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-i686-pc-windows-msvc.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-aarch64-pc-windows-msvc.zip"
+            }
+        },
+        "hash": {
+            "url": "$url.sha256"
+        }
+    }
+}
