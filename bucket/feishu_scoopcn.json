@@ -1,0 +1,52 @@
+{
+    "version": "8.11.12",
+    "description": "飞书",
+    "homepage": "https://www.feishu.cn/",
+    "license": {
+        "identifier": "Freeware"
+    },
+    "shortcuts": [
+        [
+            "Feishu.exe",
+            "飞书"
+        ]
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/cdd43d1a/Feishu-win32_x64-8.11.12-signed.exe#/dl.7z",
+            "hash": "md5:4ab1a10c32bdfb594931ad808b3d7c06"
+        },
+        "32bit": {
+            "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/df17107c/Feishu-win32_ia32-8.11.12-signed.exe#/dl.7z",
+            "hash": "md5:8a670f939c034aae21aa6ff837f50df2"
+        }
+    },
+    "checkver": {
+        "script": [
+            "$url = 'https://www.feishu.cn/api/downloads'",
+            "$dl = cache_path 'feishu' 'unknown' $url",
+            "Invoke-WebRequest $url -OutFile $dl",
+            "$it = (parse_json $dl).versions[0]",
+            "$it.Windows_x64.download_link + '|' + $it.Windows.download_link"
+        ],
+        "regex": "/(?<xid>[\\d\\w]+)/Feishu-win32_x64.+\\|.+/(?<id>[\\d\\w]+)/Feishu-win32_ia32-([\\d\\.]+)\\-signed\\.exe"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/$matchXid/Feishu-win32_x64-$version-signed.exe#/dl.7z",
+                "hash": {
+                    "url": "https://www.feishu.cn/api/downloads",
+                    "jp": "$.versions.Windows_x64.hash"
+                }
+            },
+            "32bit": {
+                "url": "https://sf3-cn.feishucdn.com/obj/ee-appcenter/$matchId/Feishu-win32_ia32-$version-signed.exe#/dl.7z",
+                "hash": {
+                    "url": "https://www.feishu.cn/api/downloads",
+                    "jp": "$.versions.Windows.hash"
+                }
+            }
+        }
+    }
+}

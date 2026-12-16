@@ -1,0 +1,56 @@
+{
+    "version": "0.13.2",
+    "description": "A file explorer for Windows that never freezes",
+    "homepage": "https://github.com/Koimsurai/Arke",
+    "license": "AGPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.13.2/arke-0.13.2.exe#/arke.exe",
+            "hash": "b502eac7cdc6e5ba76c9e73735e1626cf428c5a70b63474f16b0e678d7a21a98"
+        },
+        "arm64": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.13.2/arke-0.13.2-arm64.exe#/arke.exe",
+            "hash": "c1d42bdacb130c4ee1794abcd98a258e3a7d0f71eb995371cd535cb61b4a2c9e"
+        }
+    },
+    "bin": "arke.exe",
+    "shortcuts": [
+        [
+            "arke.exe",
+            "Arke"
+        ]
+    ],
+    "notes": "Run `arke --uninstall` before `scoop uninstall arke` to remove its Explorer integration and saved passwords.",
+    "persist_external": "$env:AppData\\Arke",
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version.exe#/arke.exe",
+                "hash": {
+                    "url": "https://api.github.com/repos/Koimsurai/Arke/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='arke-$version.exe')].digest"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-arm64.exe#/arke.exe",
+                "hash": {
+                    "url": "https://api.github.com/repos/Koimsurai/Arke/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='arke-$version-arm64.exe')].digest"
+                }
+            }
+        }
+    }
+}

@@ -1,35 +1,15 @@
 {
-    "version": "nightly",
-    "description": "GPU-accelerated terminal emulator (nightly builds)",
-    "homepage": "https://github.com/wezterm/wezterm",
+    "version": "20261215-145125-d8534fdf",
+    "description": "GPU-accelerated cross-platform terminal emulator and multiplexer (nightly build)",
+    "homepage": "https://wezterm.org",
     "license": "Apache-2.0",
-    "notes": [
-        "Add \"Open with Wezterm\" as a context menu option by running:",
-        "reg import \"$dir\\install-context.reg\""
-    ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/wezterm/wezterm/releases/download/nightly/WezTerm-windows-nightly.zip"
+            "url": "https://github.com/wezterm/wezterm/releases/download/nightly/WezTerm-windows-nightly.zip",
+            "hash": "1b8e69e4484a1031b0cbc173b09935c56eba380b7e3f1a888abc77e8c050b2c3"
         }
     },
-    "installer": {
-        "script": [
-            "$foldername = (Get-Item $dir\\WezTerm-windows-*).Name",
-            "Move-Item $dir\\$foldername\\* $dir",
-            "Remove-Item $dir\\$foldername"
-        ]
-    },
-    "post_install": [
-        "$weztermPath = \"$dir\\wezterm-gui.exe\".Replace('\\', '\\\\')",
-        "'install-context', 'uninstall-context' | ForEach-Object {",
-        "    if (Test-Path \"$bucketsdir\\versions\\scripts\\$app\\$_.reg\") {",
-        "        $content = Get-Content \"$bucketsdir\\versions\\scripts\\$app\\$_.reg\"",
-        "        $content = $content.Replace('$weztermPath', $weztermPath)",
-        "        if ($global) { $content = $content.Replace('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE') }",
-        "        Set-Content \"$dir\\$_.reg\" $content -Encoding Ascii -Force",
-        "    }",
-        "}"
-    ],
+    "extract_dir": "WezTerm-windows-20261215-145125-d8534fdf",
     "bin": [
         "wezterm.exe",
         "wezterm-gui.exe"
@@ -37,10 +17,38 @@
     "shortcuts": [
         [
             "wezterm-gui.exe",
-            "WezTerm"
+            "WezTerm Nightly"
         ]
     ],
-    "uninstaller": {
-        "script": "if ($cmd -eq 'uninstall') { reg import \"$dir\\uninstall-context.reg\" *> $null }"
+    "checkver": {
+        "script": [
+            "Add-Type -AssemblyName System.Net.Http",
+            "$zipUrl = 'https://github.com/wezterm/wezterm/releases/download/nightly/WezTerm-windows-nightly.zip'",
+            "$client = New-Object System.Net.Http.HttpClient",
+            "$client.Timeout = [TimeSpan]::FromSeconds(60)",
+            "$req = New-Object System.Net.Http.HttpRequestMessage ([System.Net.Http.HttpMethod]::Get), $zipUrl",
+            "# The zip root folder carries the build version, so only its first bytes are needed",
+            "$req.Headers.Range = New-Object System.Net.Http.Headers.RangeHeaderValue 0, 1023",
+            "$res = $client.SendAsync($req).GetAwaiter().GetResult()",
+            "if (-not $res.IsSuccessStatusCode) { throw \"Request failed: $($res.StatusCode)\" }",
+            "$bytes = $res.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()",
+            "if ($bytes.Length -lt 30 -or $bytes[0] -ne 0x50 -or $bytes[1] -ne 0x4B) { throw 'Unexpected zip payload' }",
+            "$len = [BitConverter]::ToUInt16($bytes, 26)",
+            "$name = [Text.Encoding]::UTF8.GetString($bytes, 30, $len)",
+            "if ($name -notlike 'WezTerm-windows-*') { throw \"Unexpected first zip entry: $name\" }",
+            "Write-Output $name"
+        ],
+        "regex": "WezTerm-windows-([\\d]{8}-[\\d]{6}-[0-9a-f]+)/"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/wezterm/wezterm/releases/download/nightly/WezTerm-windows-nightly.zip"
+            }
+        },
+        "extract_dir": "WezTerm-windows-$version",
+        "hash": {
+            "url": "$url.sha256"
+        }
     }
 }

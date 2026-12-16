@@ -1,19 +1,50 @@
 {
-    "version": "2.6.8",
+    "version": "2.6.9",
     "description": "Manga, Novel, and Video reader for Android",
     "homepage": "https://github.com/Kototoro-app/Kototoro",
-    "license": "Apache-2.0",
-    "url": "https://github.com/Kototoro-app/Kototoro/releases/download/v2.6.8/Kototoro-2.6.8-windows-x64-release.zip",
-    "hash": "480a4906ff50ba79d495ae851ba15c0ba9b0ae12fe79bbdffd88b373e76afa90",
-    "extract_dir": "Kototoro",
+    "license": {
+        "identifier": "Apache-2.0 license",
+        "url": "https://github.com/Kototoro-app/Kototoro#Apache-2.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Kototoro-app/Kototoro/releases/download/v2.6.9/Kototoro-2.6.9-windows-x64-release.msi",
+            "hash": "3b85fa6cd7fcbff9af6b6fbb950d74ed023fadcf8ae6d2e9f372852f44c0a0d4"
+        }
+    },
+    "extract_dir": "Kototoro-App",
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:LOCALAPPDATA\\Kototoro\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\Kototoro\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "Kototoro.exe",
     "shortcuts": [
         [
             "Kototoro.exe",
             "Kototoro"
         ]
     ],
-    "checkver": "github",
+    "checkver": {
+        "github": "https://api.github.com/repos/Kototoro-app/Kototoro/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
     "autoupdate": {
-        "url": "https://github.com/Kototoro-app/Kototoro/releases/download/v$version/Kototoro-$version-windows-x64-release.zip"
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Kototoro-app/Kototoro/releases/download/v$version/Kototoro-$version-windows-x64-release.msi"
+            }
+        }
     }
 }

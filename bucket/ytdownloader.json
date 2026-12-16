@@ -1,16 +1,37 @@
 {
-    "homepage": "https://ytdn.netlify.app",
     "version": "4.3.0",
-    "description": "A modern GUI App for downloading Videos and Audios from hundreds of sites",
-    "license": "GPL-3",
-    "url": "https://github.com/aandrew-me/ytDownloader/releases/download/v4.3.0/YTDownloader_Win.zip",
-    "hash": "2654d6f666a61fa1185df7f67df945f1b9a8a303893ed4cb61f45b26a8e926a3",
-    "bin": [
-        [
-            "YTDownloader.exe",
-            "ytdownloader"
+    "description": "Desktop App for downloading Videos and Audios from hundreds of sites",
+    "homepage": "https://aandrew-me.github.io/ytDownloader/",
+    "license": {
+        "identifier": "GPL-3.0 license",
+        "url": "https://github.com/aandrew-me/ytDownloader#GPL-3.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/aandrew-me/ytDownloader/releases/download/v4.3.0/YTDownloader_Win.exe#/dl.7z",
+            "hash": "sha512:04b01a40fe1562f033c627c2f0fba833443a321cb5a4e9eeeaed1f86415901ff14442490eaef257110be8dc3cefe149e1e97a0fc369540945c5f5529d126860c",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\" -Force -Recurse"
+            ]
+        }
+    },
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:APPDATA\\ytdownloader\"",
+            "Remove-Module -Name AppsUtils"
         ]
-    ],
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\ytdownloader\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "YTDownloader.exe",
     "shortcuts": [
         [
             "YTDownloader.exe",
@@ -18,12 +39,19 @@
         ]
     ],
     "checkver": {
-        "github": "https://github.com/aandrew-me/ytDownloader"
+        "github": "https://api.github.com/repos/aandrew-me/ytDownloader/releases",
+        "jp": "$[0].assets[*].browser_download_url",
+        "regex": "/releases/download/v([\\d.]+)/YTDownloader_Win"
     },
     "autoupdate": {
-        "url": "https://github.com/aandrew-me/ytDownloader/releases/download/v$version/YTDownloader_Win.zip",
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/aandrew-me/ytDownloader/releases/download/v$version/YTDownloader_Win.exe#/dl.7z"
+            }
+        },
         "hash": {
-            "url": "$url.sha256"
+            "url": "$baseurl/latest.yml",
+            "regex": "sha512:\\s+$base64"
         }
     }
 }

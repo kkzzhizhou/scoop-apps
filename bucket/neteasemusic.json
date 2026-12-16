@@ -1,7 +1,7 @@
 {
-    "version": "3.1.45.205680",
-    "description": "网易云音乐客户端",
     "homepage": "https://music.163.com/",
+    "description": "The official NetEase Cloud Music client.",
+    "version": "3.1.45.205680",
     "license": {
         "identifier": "EULA",
         "url": "https://music.163.com/html/web2/service.html"
@@ -10,22 +10,26 @@
         "64bit": {
             "url": "https://d8.music.126.net/dmusic2/NeteaseCloudMusic_Music_official_3.1.45.205680_64.exe#/dl.7z",
             "hash": "9cb227292fdd99bcac2a46d00c64a822071fe46f3ce5f12e9de841a5d133c4e6"
+        },
+        "32bit": {
+            "url": "https://d8.music.126.net/dmusic2/NeteaseCloudMusic_Music_official_3.1.45.205680_32.exe#/dl.7z",
+            "hash": "cea5ffe5fe3e3b95be80e88e716b2f53ffd0e59d7404cfb5511b2957014d6574"
         }
     },
     "installer": {
         "script": [
             "Get-ChildItem \"$dir\\redist_packages\" | Move-Item -Destination \"$dir\" -Force",
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name extras-cn) scripts/AppsUtils.psm1)",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name dorado) scripts/DoradoUtils.psm1)",
             "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:LOCALAPPDATA\\Netease\\CloudMusic\"",
-            "Remove-Module -Name AppsUtils"
+            "Remove-Module -Name DoradoUtils"
         ]
     },
-    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\",\"$dir\\redist_packages\" -Force -Recurse -ErrorAction SilentlyContinue",
+    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\",\"$dir\\redist_packages\" -Force -Recurse",
     "uninstaller": {
         "script": [
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name extras-cn) scripts/AppsUtils.psm1)",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name dorado) scripts/DoradoUtils.psm1)",
             "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\Netease\\CloudMusic\"",
-            "Remove-Module -Name AppsUtils"
+            "Remove-Module -Name DoradoUtils"
         ]
     },
     "bin": "cloudmusic.exe",
@@ -36,13 +40,17 @@
         ]
     ],
     "checkver": {
-        "url": "https://api.github.com/repos/microsoft/winget-pkgs/commits?path=manifests/n/NetEase/CloudMusic",
-        "regex": "New version.*? ([\\d.]+)"
+        "url": "https://music.163.com/api/pc/package/download/latest?productName=music",
+        "jsonpath": "$.data.downloadUrl",
+        "regex": "NeteaseCloudMusic_Music_official_([\\d.]+)_64.exe"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
                 "url": "https://d8.music.126.net/dmusic2/NeteaseCloudMusic_Music_official_$version_64.exe#/dl.7z"
+            },
+            "32bit": {
+                "url": "https://d8.music.126.net/dmusic2/NeteaseCloudMusic_Music_official_$version_32.exe#/dl.7z"
             }
         }
     }
