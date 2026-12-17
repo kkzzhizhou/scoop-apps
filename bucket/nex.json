@@ -1,0 +1,63 @@
+{
+    "version": "0.1.2",
+    "description": "A cross-platform terminal for macOS, Windows and Linux",
+    "homepage": "https://huacnlee.github.io/nex/",
+    "license": "Unknown",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/huacnlee/nex/releases/download/v0.1.2/nex-windows-x86_64.zip",
+            "hash": "d232755f9ae0ac9141ceb0153aac28e92f9952fa03f3057f84b443b8ec6cf196",
+            "extract_dir": "Nex",
+            "bin": "nexd.exe",
+            "shortcuts": [
+                [
+                    "Nex.exe",
+                    "Nex"
+                ]
+            ]
+        }
+    },
+    "persist_external": [
+        [
+            "$env:AppData\\com.huacnlee.nex",
+            "data",
+            "directory"
+        ],
+        [
+            "$env:AppData\\nex",
+            "plugins",
+            "directory"
+        ],
+        [
+            "$env:LocalAppData\\nex",
+            "server",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall"
+    ],
+    "notes": "Nex updates itself inside its install folder: turn off 'Download updates automatically' in Settings > General and run 'scoop update nex'",
+    "checkver": {
+        "github": "https://github.com/huacnlee/nex"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/huacnlee/nex/releases/download/v$version/nex-windows-x86_64.zip",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS"
+                }
+            }
+        }
+    }
+}

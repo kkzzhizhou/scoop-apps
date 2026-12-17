@@ -1,0 +1,52 @@
+{
+    "version": "0.2.4",
+    "description": "Lightweight Clash desktop client that frees the panel process on window close while the tray and core keep forwarding",
+    "homepage": "https://github.com/ershisiqiaomingyue/Clash-Lite",
+    "license": {
+        "identifier": "PolyForm-Noncommercial-1.0.0",
+        "url": "https://github.com/ershisiqiaomingyue/Clash-Lite/blob/master/LICENSE"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/ershisiqiaomingyue/Clash-Lite/releases/download/v0.2.4/ClashLite-0.2.4-windows-x64.zip",
+            "hash": "d8be7785d6ea624fb3058ae556562e3dcd87ae367db8cdd3443cf599d9331bf3"
+        }
+    },
+    "shortcuts": [
+        [
+            "clashlite.exe",
+            "Clash Lite"
+        ]
+    ],
+    "persist_external": [
+        [
+            "$env:LocalAppData\\app.clashlite.desktop\\core",
+            "data",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/ershisiqiaomingyue/Clash-Lite/releases/download/v$version/ClashLite-$version-windows-x64.zip",
+                "hash": {
+                    "url": "https://api.github.com/repos/ershisiqiaomingyue/Clash-Lite/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='ClashLite-$version-windows-x64.zip')].digest"
+                }
+            }
+        }
+    }
+}

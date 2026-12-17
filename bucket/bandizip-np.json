@@ -1,49 +1,36 @@
 {
-    "version": "8.0",
+    "version": "8.01",
     "description": "Yet another typical ZIP archiver",
-    "homepage": "http://www.bandisoft.com/bandizip/",
+    "homepage": "https://www.bandisoft.com/bandizip/",
     "license": {
         "identifier": "Freeware",
         "url": "https://en.bandisoft.com/bandizip/eula/"
     },
     "architecture": {
         "64bit": {
-            "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-X64.EXE",
-            "hash": "e64f80763d4d24329d7e2f234388e9aa23e7c10409a5eaaf6f0046df3c313043"
-        },
-        "32bit": {
-            "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-ALL.EXE",
-            "hash": "20ef6974dd63e8f6e55b365551f8ad1fb72501c8af24c37967ef124675a44111"
+            "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-X64.EXE#/dl.7z",
+            "hash": "ae8956230a4e6e318736a684379c0e7ad94d98cee22a313e8788cc3ddca5c4ee"
         },
         "arm64": {
-            "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-ALL.EXE",
-            "hash": "20ef6974dd63e8f6e55b365551f8ad1fb72501c8af24c37967ef124675a44111"
+            "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-A64.EXE#/dl.7z",
+            "hash": "cac34247ae6f41052419389906edfe781551ebe3f0ce33e234fcd9d4b2dceb37"
         }
     },
     "pre_install": [
-        "if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') {",
-        "    $src = 'Bandizip.a64.exe'",
-        "} elseif ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'AMD64') {",
-        "    $src = 'Bandizip.x64.exe'",
-        "} else {",
-        "    $src = 'Bandizip.x86.exe'",
-        "}",
-        "if (Test-Path \"$dir\\$src\") {",
-        "    Remove-Item \"$dir\\Bandizip.exe\" -ErrorAction SilentlyContinue",
-        "    Rename-Item \"$dir\\$src\" 'Bandizip.exe'",
-        "} else {",
-        "    Write-Host \"No $src found in $dir; skipping rename.\"",
-        "}"
+        "$binaries = @(Get-ChildItem -LiteralPath $dir -File | Where-Object { $_.Name -in @('Bandizip.x64.exe', 'Bandizip.a64.exe') })",
+        "if ($binaries.Count -ne 1) { throw 'Expected one Bandizip executable in the extracted installer.' }",
+        "Rename-Item -LiteralPath $binaries[0].FullName -NewName 'Bandizip.exe'"
     ],
     "installer": {
         "script": [
-            "Get-ChildItem \"$dir\\Bandizip.*.exe\" | Remove-Item",
             "if (!(Test-Path \"$persist_dir\\Bandizip.ini\")) { New-Item \"$dir\\Bandizip.ini\" | Out-Null }"
         ]
     },
     "post_install": [
-        "if ((Get-CimInstance Win32_OperatingSystem).Version -ge '10.0.22000'){",
-        "    Start-Process -FilePath \"$dir\\data\\RegPackage.x86.exe\" -ArgumentList '/reg \"$dir\\data\\bzshell.x64.msix\"' -Wait",
+        "if ([version](Get-CimInstance Win32_OperatingSystem).Version -ge [version]'10.0.22000') {",
+        "    $shellPackage = if (Test-Path -LiteralPath \"$dir\\data\\bzshell.a64.msix\") { 'bzshell.a64.msix' } else { 'bzshell.x64.msix' }",
+        "    $shellPath = Join-Path \"$dir\\data\" $shellPackage",
+        "    Start-Process -FilePath \"$dir\\data\\RegPackage.x86.exe\" -ArgumentList \"/reg `\"$shellPath`\"\" -Wait",
         "}"
     ],
     "bin": "Bandizip.exe",
@@ -61,13 +48,10 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-X64.EXE"
-            },
-            "32bit": {
-                "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-ALL.EXE"
+                "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-X64.EXE#/dl.7z"
             },
             "arm64": {
-                "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-ALL.EXE"
+                "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-A64.EXE#/dl.7z"
             }
         },
         "hash": {
