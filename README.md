@@ -141,9 +141,9 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - typst-community/scoop-bucket
 - p8rdev/scoop-portableapps
 - zeldrisho/scoop-bucket
-- Myraxion/Rojem-Scoop
 - HUMORCE/nuke
 - littleli/Scoop-littleli
+- Myraxion/Rojem-Scoop
 - bright-angel/scoop-bucket
 - Dicklesworthstone/scoop-bucket
 - Rinkerbel/scooped

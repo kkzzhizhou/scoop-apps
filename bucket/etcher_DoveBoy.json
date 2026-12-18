@@ -1,0 +1,48 @@
+{
+    "version": "2.1.12",
+    "description": "Flash OS images to SD cards & USB drives, safely and easily.",
+    "homepage": "https://etcher.io/",
+    "license": {
+        "identifier": "Apache-2.0 license",
+        "url": "https://github.com/balena-io/etcher/blob/master/LICENSE"
+    },
+    "url": "https://github.com/balena-io/etcher/releases/download/v2.1.12/Etcher-2.1.12.Setup.exe#/dl.7z",
+    "hash": "6d05593b1b08ae886ff85c4bb70db494d7c628538b18aecd54a436fcb19c078e",
+    "pre_install": [
+        "Expand-7zipArchive \"$dir\\Etcher-$version-full.nupkg\" \"$dir\\tmp\" -Removal",
+        "Move-Item \"$dir\\tmp\\lib\\net45\\*\" \"$dir\"",
+        "Remove-Item \"$dir\\tmp\" -Recurse -Force -ErrorAction SilentlyContinue"
+    ],
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\SquirrelTemp\" -Target \"$env:LOCALAPPDATA\\SquirrelTemp\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\Etcher\" -Target \"$env:APPDATA\\Etcher\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\SquirrelTemp\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Etcher\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "Etcher.exe",
+    "shortcuts": [
+        [
+            "Etcher.exe",
+            "Etcher"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/balena-io/etcher/releases",
+        "jsonpath": "$[0].assets[*].browser_download_url",
+        "regex": "(?<file>(?:balena)?Etcher-([\\d.]+).Setup\\.exe)"
+    },
+    "autoupdate": {
+        "url": "https://github.com/balena-io/etcher/releases/download/v$version/$matchFile#/dl.7z"
+    }
+}

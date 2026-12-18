@@ -1,48 +1,51 @@
 {
-    "version": "0.4.2798",
-    "description": "Elegant AI Provider Orchestration",
-    "homepage": "https://alma.now/",
+    "version": "0.4.2803",
+    "description": "A powerful harness of its own, and the best herdr GUI.",
+    "homepage": "https://alma.now",
     "license": "Proprietary",
-    "##": "0.4.5xx 起上游改用自研 almapack 打包: 安装包内是平铺的应用文件, 不再有 electron-builder 的 $PLUGINSDIR/app-64.7z. pre_install 兼容两种布局",
+    "notes": "Please manually disable Alma's auto-update feature in the settings to prevent the updater from installing the program in unintended locations.",
+    "suggest": {
+        "herdr": "herdr"
+    },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/yetone/alma-releases/releases/download/v0.4.2798/alma-0.4.2798-win-x64.exe#/dl.7z",
-            "hash": "07487a21b810cdfaf0a9c63208471bd58b858672c8926e39c570866043785559",
-            "pre_install": [
-                "$archive = \"$dir\\`$PLUGINSDIR\\app-64.7z\"",
-                "if (Test-Path $archive) { Expand-7zipArchive $archive $dir }",
-                "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\`$R0\", \"$dir\\Uninstall.exe\" -Force -Recurse -ErrorAction SilentlyContinue",
-                "if (!(Test-Path \"$dir\\Alma.exe\")) { throw 'Alma.exe not found after extraction' }"
-            ]
+            "url": "https://github.com/yetone/alma-releases/releases/download/v0.4.2803/alma-0.4.2803-win-x64.exe#/dl.7z",
+            "hash": "sha512:cb9e4e63765bebaad9d375e803b4ea919c6c95a5510fa7af480572d35149e74c563d077920cdb7c655055ec0b8f66370dc4cc0e4ff59f87aa95504d66315d23c"
         }
     },
+    "pre_install": [
+        "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\Uninstall*\" -Force -Recurse",
+        "if (!(Test-Path \"$persist_dir\\ui-prefs.json\")) { New-Item \"$dir\\ui-prefs.json\" | Out-Null }"
+    ],
+    "bin": "Alma.exe",
     "shortcuts": [
         [
             "Alma.exe",
             "Alma"
         ]
     ],
+    "env_set": {
+        "ALMA_DATA_DIR": "$dir\\data",
+        "ALMA_PLUGINS_DIR": "$dir\\plugins",
+        "ALMA_NATIVE_PREFS": "$dir\\ui-prefs.json"
+    },
+    "persist": [
+        "data",
+        "plugins",
+        "ui-prefs.json"
+    ],
     "checkver": {
         "github": "https://github.com/yetone/alma-releases"
     },
     "autoupdate": {
-        "url": "https://github.com/yetone/alma-releases/releases/download/v$version/alma-$version-win-x64.exe#/dl.7z",
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/yetone/alma-releases/releases/download/v$version/alma-$version-win-x64.exe#/dl.7z"
+            }
+        },
         "hash": {
-            "mode": "extract",
-            "url": "https://github.com/yetone/alma-releases/releases/expanded_assets/v$version",
-            "regex": "alma-$version-win-x64\\.exe.*?sha256:$sha256"
+            "url": "$baseurl/latest.yml",
+            "regex": "(?s)$basename.*?sha512: $base64"
         }
-    },
-    "post_uninstall": [
-        "$shim = Join-Path $env:LOCALAPPDATA 'Alma\\bin'",
-        "$key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)",
-        "if ($key) {",
-        "    $raw = $key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)",
-        "    $cur = @($raw -split ';' | Where-Object { $_ })",
-        "    $new = @($cur | Where-Object { $_.TrimEnd('\\') -ne $shim.TrimEnd('\\') })",
-        "    if ($new.Count -ne $cur.Count) { $key.SetValue('Path', ($new -join ';'), $key.GetValueKind('Path')) }",
-        "    $key.Close()",
-        "}",
-        "Remove-Item $shim -Recurse -Force -ErrorAction SilentlyContinue"
-    ]
+    }
 }

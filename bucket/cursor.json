@@ -1,5 +1,5 @@
 {
-    "version": "3.35.4",
+    "version": "3.35.11",
     "description": "The AI Code Editor",
     "homepage": "https://www.cursor.com/",
     "license": {
@@ -9,12 +9,12 @@
     "innosetup": true,
     "architecture": {
         "64bit": {
-            "url": "https://downloads.cursor.com/production/212f328bc5d0111a7380463c78912885b648b440/win32/x64/user-setup/CursorUserSetup-x64-3.35.4.exe",
-            "hash": "eb50d359f5378ba3376c8998304c71a1c53ce2ceae9b23f75b7a6ed7cd0474fb"
+            "url": "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/win32/x64/user-setup/CursorUserSetup-x64-3.35.11.exe",
+            "hash": "0ddcae271d2080a0f57a4764bdbbdfd2862078389bd015592ce48519e2861daf"
         },
         "arm64": {
-            "url": "https://downloads.cursor.com/production/212f328bc5d0111a7380463c78912885b648b440/win32/arm64/user-setup/CursorUserSetup-arm64-3.35.4.exe",
-            "hash": "3db79b79c2e211905f38c76b8003e68422bee85e171cb686f59481b5dc9ede88"
+            "url": "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/win32/arm64/user-setup/CursorUserSetup-arm64-3.35.11.exe",
+            "hash": "28540b114787e6fed8a97c4be6f6ac37c2313fec86ed88b54cbd1f0a74f7f2bd"
         }
     },
     "extract_dir": "{code_GetDestDir}",
@@ -32,38 +32,20 @@
         "if ((Test-Path \"$extensions_file\")) {",
         "    info 'Adjusting path in extensions file...'",
         "    (Get-Content \"$extensions_file\") -replace '(?<=cursor(/|\\\\\\\\)).*?(?=(/|\\\\\\\\)data(/|\\\\\\\\)extensions)', $version | Set-Content \"$extensions_file\"",
-        "}",
-        "$product_path = \"$dir\\resources\\app\\product.json\"",
-        "$product_text = [System.IO.File]::ReadAllText($product_path)",
-        "$product_patched = [regex]::Replace($product_text, ',\\s*\\r?\\n\\s*\"target\"\\s*:\\s*\"user\"(?=\\s*\\r?\\n\\})', '')",
-        "if ($product_patched -ne $product_text) {",
-        "    info '[Portable Mode] Removing \"target\" from product.json...'",
-        "    [System.IO.File]::WriteAllText($product_path, $product_patched, (New-Object System.Text.UTF8Encoding($false)))",
-        "} elseif (($product_text | ConvertFrom-Json).PSObject.Properties.Name -contains 'target') {",
-        "    warn 'Portable mode is not enabled: unexpected product.json layout.'",
-        "}",
-        "$argv_file = \"$dir\\data\\argv.json\"",
-        "if (!(Test-Path $argv_file) -and (Test-Path \"$env:USERPROFILE\\.cursor\\argv.json\")) {",
-        "    info '[Portable Mode] Copying argv.json...'",
-        "    Copy-Item \"$env:USERPROFILE\\.cursor\\argv.json\" $argv_file",
         "}"
     ],
-    "bin": [
-        [
-            "resources\\app\\bin\\cursor.cmd",
-            "cursor"
-        ]
-    ],
+    "bin": "resources\\app\\bin\\cursor.cmd",
     "shortcuts": [
         [
             "Cursor.exe",
-            "Cursor"
+            "Cursor",
+            "--user-data-dir=\"$dir\\data\\user-data\" --extensions-dir=\"$dir\\data\\extensions\""
         ]
     ],
     "persist": "data",
     "checkver": {
-        "url": "https://www.cursor.com/api/download?platform=win32-x64-user&releaseTrack=stable",
-        "regex": "production/(?<Code>[\\w]+)/win32.*-([\\d.]+)\\.exe"
+        "url": "https://api2.cursor.sh/updates/api/update/win32-x64-archive/cursor/0.0.0/stable",
+        "regex": "production/(?<Code>[\\w]+)/.*-([\\d.]+).exe"
     },
     "autoupdate": {
         "architecture": {
