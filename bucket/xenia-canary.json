@@ -1,6 +1,6 @@
 {
-    "version": "20261216183458-912a647",
-    "description": "Xbox 360 Emulator Research Project (development version)",
+    "version": "c9e339c",
+    "description": "Microsoft Xbox 360 emulator",
     "homepage": "https://github.com/xenia-canary/xenia-canary",
     "license": {
         "identifier": "BSD-3-Clause",
@@ -11,8 +11,8 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/xenia-canary/xenia-canary/releases/download/912a647/xenia_canary_windows.7z",
-            "hash": "60b0f0b70dfefa40422c4dc13e0c6364c4cd1b0d927e08cb6bd42688aa065400"
+            "url": "https://github.com/xenia-canary/xenia-canary/releases/download/c9e339c/xenia_canary_windows.7z",
+            "hash": "c402847608a7b4bd6a6fc94b3c8cc694c606876e766639fe93781fbcb625a225"
         }
     },
     "pre_install": [
@@ -21,56 +21,43 @@
         "   if (Test-Path \"$env:USERPROFILE\\Documents\\Xenia\") {",
         "       Write-Host \"Migrating AppData...\" -ForegroundColor yellow",
         "       Copy-Item -Path \"$env:USERPROFILE\\Documents\\Xenia\\*\" -Destination \"$persist_dir\" -Recurse",
-        "       New-Item \"$dir\\recent.toml\" -ItemType File | Out-Null",
-        "       Rename-Item \"$persist_dir\\xenia.config.toml\" -NewName \"xenia-canary.config.toml\"",
+        "       if (Test-Path \"$persist_dir\\xenia.config.toml\") {",
+        "           Rename-Item \"$persist_dir\\xenia.config.toml\" -NewName \"xenia-canary.config.toml\"",
+        "       } elseif (!(Test-Path \"$persist_dir\\xenia-canary.config.toml\")) {",
+        "           New-Item \"$persist_dir\\xenia-canary.config.toml\" -ItemType File | Out-Null",
+        "       }",
         "       Remove-Item -Path \"$env:USERPROFILE\\Documents\\Xenia\" -Recurse",
         "   } else {",
         "       New-Item \"$dir\\recent.toml\" -ItemType File | Out-Null",
+        "       New-Item \"$dir\\xconfig.settings\" -ItemType File | Out-Null",
         "       New-Item \"$dir\\xenia-canary.config.toml\" -ItemType File | Out-Null",
         "   }",
-        "}",
-        "$xconfig = \"$persist_dir\\xconfig.settings\"",
-        "if ((Test-Path $xconfig) -and !(Get-Item $xconfig).Length) { Remove-Item $xconfig }",
-        "if (Test-Path $xconfig) {",
-        "   New-Item \"$dir\\xconfig.settings\" -ItemType HardLink -Value $xconfig | Out-Null",
         "}"
     ],
-    "pre_uninstall": [
-        "if ((Test-Path \"$dir\\xconfig.settings\") -and !(Test-Path \"$persist_dir\\xconfig.settings\")) {",
-        "   Copy-Item \"$dir\\xconfig.settings\" \"$persist_dir\"",
-        "}"
-    ],
-    "bin": "xenia_canary.exe",
     "shortcuts": [
         [
             "xenia_canary.exe",
-            "Xenia Canary"
+            "Microsoft Xbox 360 [x360][xenia] (canary)"
         ]
     ],
     "persist": [
         "cache",
-        "cache0",
-        "cache1",
         "cache_host",
         "content",
         "patches",
-        "plugins",
         "screenshots",
         "recent.toml",
+        "xconfig.settings",
         "xenia-canary.config.toml"
     ],
     "checkver": {
-        "url": "https://github.com/xenia-canary/xenia-canary/releases.atom",
-        "script": [
-            "$entry = ([xml]$page).feed.entry | Where-Object { $_.link.href -match '/releases/tag/[a-f0-9]+$' } | Sort-Object -Descending { $_.updated } | Select-Object -First 1",
-            "Write-Output \"$($entry.updated -replace '\\D')-$(($entry.link.href -split '/')[-1])\""
-        ],
-        "regex": "^(\\d{14}-(?<commit>[a-f0-9]+))$"
+        "url": "https://api.github.com/repos/xenia-canary/xenia-canary/releases/latest",
+        "regex": "\"tag_name\"\\s*:\\s*\"(?<version>[a-f0-9]+)\""
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/xenia-canary/xenia-canary/releases/download/$matchCommit/xenia_canary_windows.7z"
+                "url": "https://github.com/xenia-canary/xenia-canary/releases/download/$version/xenia_canary_windows.7z"
             }
         }
     }

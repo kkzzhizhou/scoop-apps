@@ -1,26 +1,26 @@
 {
-    "version": "4691",
-    "description": "Sony PlayStation Vita emulator",
+    "version": "4696-e2d52cc",
+    "description": "Experimental PlayStation Vita emulator",
     "homepage": "https://vita3k.org",
     "license": "GPL-2.0-only",
+    "suggest": {
+        "vcredist": "extras/vcredist2022",
+        "PS Vita Firmware": "games/psv-system-software"
+    },
     "notes": [
         "ATTENTION: Vita3K requires official PS Vita firmware to function.",
         "Install the psv-system-software package.",
         "You must still manually load PSVUPDAT.PUP and PSP2UPDAT.PUP through Vita3K",
         "See the quickstart guide for further instructions: https://vita3k.org/quickstart"
     ],
-    "suggest": {
-        "vcredist": "extras/vcredist2022",
-        "PS Vita Firmware": "emulators/psv-system-software"
-    },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Vita3K/Vita3K-builds/releases/download/4691/vita3k-4691-8041ef142-windows-x86_64.7z",
-            "hash": "a53450fb1b2114327e1039e729c8c0295d9030dbc2ef2c5dc74a1b77945a5221"
+            "url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-latest.zip",
+            "hash": "00444b6ea2a9b69d9df8782ba2bf0c389b4c84ef0309c8d8ca7f2c06654f09ad"
         },
         "arm64": {
-            "url": "https://github.com/Vita3K/Vita3K-builds/releases/download/4691/vita3k-4691-8041ef142-windows-arm64.7z",
-            "hash": "86866419599939a75265ef5917c94b47bc442a9355e6e4175973eca3cee434aa"
+            "url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-arm64-latest.zip",
+            "hash": "f3ea475b041643ed780a42148f3cdbcbe41eb3f7786ed5d7010277ad28066fdf"
         }
     },
     "pre_install": [
@@ -28,10 +28,11 @@
         "   New-Item \"$dir\\config.yml\" | Out-Null",
         "}"
     ],
+    "bin": "Vita3K.exe",
     "shortcuts": [
         [
             "Vita3K.exe",
-            "Sony PlayStation Vita [vita][vita3k]"
+            "Vita3K"
         ]
     ],
     "persist": [
@@ -39,17 +40,30 @@
         "config.yml"
     ],
     "checkver": {
-        "url": "https://api.github.com/repos/Vita3K/Vita3K-builds/releases/latest",
-        "jsonpath": "$.assets[?(@.name =~ /vita3k-[\\d]+-[a-f\\d]+-windows-x86_64\\.7z$/)].browser_download_url",
-        "regex": "releases/download/(?<build>\\d+)/vita3k-(?<version>\\d+)-(?<commit>[a-f\\d]+)-windows-x86_64\\.7z"
+        "script": [
+            "$url = 'https://github.com/Vita3K/Vita3K/releases/tag/continuous'",
+            "$build_regex = 'Vita3K Build: (\\d+)'",
+            "$commit_regex = 'Corresponding commit: ([a-f0-9]{7})'",
+            "",
+            "$cont = (Invoke-WebRequest $url -UseBasicParsing).Content",
+            "",
+            "if(!($cont -match $build_regex)) { error \"Could match '$build_regex' on '$url'\"; break }",
+            "$build_number = $matches[1]",
+            "if(!($cont -match $commit_regex)) { error \"Could match '$commit_regex' on '$url'\"; break }",
+            "$commit_sha = $matches[1]",
+            "",
+            "$script_ver = \"$build_number-$commit_sha\"",
+            "Write-Output $script_ver"
+        ],
+        "regex": "(\\d+-[a-f0-9]{7})"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/Vita3K/Vita3K-builds/releases/download/$matchBuild/vita3k-$version-$matchCommit-windows-x86_64.7z"
+                "url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-latest.zip"
             },
             "arm64": {
-                "url": "https://github.com/Vita3K/Vita3K-builds/releases/download/$matchBuild/vita3k-$version-$matchCommit-windows-arm64.7z"
+                "url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-arm64-latest.zip"
             }
         }
     }
