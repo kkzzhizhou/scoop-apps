@@ -140,6 +140,7 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - rivy/scoop-bucket
 - typst-community/scoop-bucket
 - p8rdev/scoop-portableapps
+- excitoon/scoop-user
 - zeldrisho/scoop-bucket
 - Myraxion/Rojem-Scoop
 - HUMORCE/nuke
