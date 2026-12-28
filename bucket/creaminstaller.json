@@ -13,22 +13,15 @@
         }
     },
     "post_install": [
-        "ensure \"$persist_dir\" | Out-Null",
-        "$targetPath = \"$env:ProgramData\\CreamInstaller\"",
-        "$linkType = (Get-Item -Path \"$targetPath\" -ErrorAction SilentlyContinue).LinkType",
-        "if (Test-Path \"$targetPath\") {",
-        "    if ($linkType -eq 'Junction') {",
-        "        Remove-Item -Path \"$targetPath\" -Force -Recurse",
-        "    } else {",
-        "        Get-ChildItem -Path \"$targetPath\" -Force | Move-Item -Destination $persist_dir -Force",
-        "        Remove-Item -Path \"$targetPath\" -Force -Recurse",
-        "    }",
-        "}",
-        "New-Item \"$targetPath\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+        "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+        "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:ProgramData\\CreamInstaller\"",
+        "Remove-Module -Name ExternalRuntimeData"
     ],
     "uninstaller": {
         "script": [
-            "Remove-Item -Path \"$env:ProgramData\\CreamInstaller\" -Force -Recurse -ErrorAction SilentlyContinue"
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Dismount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:ProgramData\\CreamInstaller\"",
+            "Remove-Module -Name ExternalRuntimeData"
         ]
     },
     "shortcuts": [

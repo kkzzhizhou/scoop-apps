@@ -5,20 +5,22 @@
     "license": "Proprietary",
     "architecture": {
         "64bit": {
-            "url": "https://space.penlibra.xin/api/client-releases/download/cmxyuw33402ksno01nzidi2b8#/Knora-One-Setup.exe",
+            "url": "https://space.penlibra.xin/api/client-releases/download/cmxyuw33402ksno01nzidi2b8#/dl.7z",
             "hash": "99558a2cf1bb2847e0f2dc09f801665d78edaa4f18e2b38c013f67df5a085685"
         }
     },
     "installer": {
-        "file": "Knora-One-Setup.exe",
-        "args": [
-            "--silent",
-            "--installto=$dir"
+        "script": [
+            "$appDir = Join-Path $dir 'lib\\app'",
+            "$current = Join-Path $dir 'current'",
+            "New-Item -ItemType Directory -Force -Path $current | Out-Null",
+            "$exclude = @('Knora One_ExecutionStub.exe', 'Squirrel.exe', 'vc_redist.x64.exe')",
+            "Get-ChildItem -LiteralPath $appDir -Force | Where-Object { $_.Name -notin $exclude } | ForEach-Object { Move-Item -LiteralPath $_.FullName -Destination $current -Force }",
+            "Move-Item -LiteralPath (Join-Path $appDir 'Knora One_ExecutionStub.exe') -Destination (Join-Path $dir 'Knora One.exe') -Force",
+            "Move-Item -LiteralPath (Join-Path $appDir 'Squirrel.exe') -Destination (Join-Path $dir 'Update.exe') -Force",
+            "Remove-Item -LiteralPath (Join-Path $dir 'lib') -Recurse -Force -ErrorAction SilentlyContinue",
+            "Remove-Item -LiteralPath (Join-Path $dir 'setup.ico'), (Join-Path $dir '[Content_Types].xml'), (Join-Path $dir 'Knora.One.nuspec') -Force -ErrorAction SilentlyContinue"
         ]
-    },
-    "uninstaller": {
-        "file": "Update.exe",
-        "args": "uninstall"
     },
     "bin": [
         [
@@ -42,6 +44,6 @@
         "regex": "([\\d.]+)\\s+(?<id>[a-z0-9]+)"
     },
     "autoupdate": {
-        "url": "https://space.penlibra.xin/api/client-releases/download/$matchId#/Knora-One-Setup.exe"
+        "url": "https://space.penlibra.xin/api/client-releases/download/$matchId#/dl.7z"
     }
 }

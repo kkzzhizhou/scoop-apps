@@ -120,8 +120,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - SayCV/scoop-cvp
 - Weidows-projects/scoop-3rd
 - TianXiaTech/scoop-txt
-- starise/Scoop-Confetti
 - seumsc/scoop-seu
+- starise/Scoop-Confetti
 - starise/Scoop-Gaming
 - iquiw/scoop-bucket
 - 42wim/scoop-bucket
@@ -142,8 +142,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - p8rdev/scoop-portableapps
 - excitoon/scoop-user
 - zeldrisho/scoop-bucket
-- Myraxion/Rojem-Scoop
 - HUMORCE/nuke
+- Myraxion/Rojem-Scoop
 - littleli/Scoop-littleli
 - bright-angel/scoop-bucket
 - Dicklesworthstone/scoop-bucket
