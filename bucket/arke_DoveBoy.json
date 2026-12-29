@@ -1,0 +1,63 @@
+{
+    "version": "0.15.2",
+    "description": "A fast, beautiful file explorer for Windows that never makes you wait. Built with Rust and GPUI.",
+    "homepage": "https://arke.page/",
+    "license": {
+        "identifier": "AGPL-3.0 license",
+        "url": "https://github.com/Koimsurai/Arke#AGPL-3.0-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.15.2/arke-0.15.2-setup.exe",
+            "hash": "af1708f226daebd5bdeb49d2461a3248c8469c949c87033ee49ff633c151c7d0"
+        },
+        "arm64": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.15.2/arke-0.15.2-arm64-setup.exe",
+            "hash": "cacece690b2c03a92dc5ef9f841df7cab121b2602a642b56d1e45fc912f4ac1f"
+        }
+    },
+    "innosetup": true,
+    "pre_install": "Get-ChildItem \"$dir\\arke*.new\" | Rename-Item -NewName 'arke.exe'",
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:LOCALAPPDATA\\Arke\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\userdata\" -Target \"$env:APPDATA\\Arke\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\Arke\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Arke\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "arke.exe",
+    "shortcuts": [
+        [
+            "arke.exe",
+            "Arke"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/Koimsurai/Arke/releases/latest",
+        "jp": "$.tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-setup.exe"
+            },
+            "arm64": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-arm64-setup.exe"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/$basename.sha256"
+        }
+    }
+}

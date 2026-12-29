@@ -1,14 +1,38 @@
 {
-    "version": "2026.08.10",
-    "description": "Everything SDK: the IPC client DLL (Everything64.dll) for the Everything search engine.",
+    "version": "2026.08.14.0226",
+    "description": "Everything SDK: the IPC client DLL for the Everything search engine",
     "homepage": "https://www.voidtools.com/support/everything/sdk/",
     "license": "MIT",
-    "notes": [
-        "The Everything SDK is NOT part of the Everything installer; this package only ships the client DLLs (dll\\Everything64.dll) and the C header/source.",
-        "DoRun's FILE_SEARCH_ENABLED feature needs this DLL and Everything.exe running in the background.",
-        "Upstream publishes no version number for Everything-SDK.zip, so this manifest uses the DLL's link date and has no checkver/autoupdate hook. Bump `version`/`hash` by hand when voidtools republishes the zip."
-    ],
     "url": "https://www.voidtools.com/Everything-SDK.zip",
     "hash": "f5716d9513cce6b462b5170a0a2e7e081e191d9bcac6774f5decc061497df443",
-    "env_add_path": "dll"
+    "architecture": {
+        "32bit": {
+            "pre_install": [
+                "Move-Item -Path \"$dir\\dll\\Everything32.dll\" -Destination $dir -Force",
+                "Remove-Item -Path \"$dir\\dll\", \"$dir\\example\", \"$dir\\include\", \"$dir\\ipc\", \"$dir\\lib\", \"$dir\\src\", \"$dir\\vs\" -Recurse -Force"
+            ]
+        },
+        "64bit": {
+            "pre_install": [
+                "Move-Item -Path \"$dir\\dll\\Everything64.dll\" -Destination $dir -Force",
+                "Remove-Item -Path \"$dir\\dll\", \"$dir\\example\", \"$dir\\include\", \"$dir\\ipc\", \"$dir\\lib\", \"$dir\\src\", \"$dir\\vs\" -Recurse -Force"
+            ]
+        },
+        "arm64": {
+            "pre_install": [
+                "Move-Item -Path \"$dir\\dll\\EverythingARM64.dll\" -Destination $dir -Force",
+                "Remove-Item -Path \"$dir\\dll\", \"$dir\\example\", \"$dir\\include\", \"$dir\\ipc\", \"$dir\\lib\", \"$dir\\src\", \"$dir\\vs\" -Recurse -Force"
+            ]
+        }
+    },
+    "checkver": {
+        "url": "https://www.voidtools.com/downloads/",
+        "script": [
+            "([datetime][string](Invoke-WebRequest -Uri 'https://www.voidtools.com/Everything-SDK.zip' -Method Head -UseBasicParsing).Headers['Last-Modified']).ToUniversalTime().ToString('yyyy.MM.dd.HHmm', [Globalization.CultureInfo]::InvariantCulture)"
+        ],
+        "regex": "(?<version>\\d{4}\\.\\d{2}\\.\\d{2}\\.\\d{4})"
+    },
+    "autoupdate": {
+        "url": "https://www.voidtools.com/Everything-SDK.zip"
+    }
 }

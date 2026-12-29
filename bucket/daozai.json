@@ -1,0 +1,53 @@
+{
+    "version": "0.6.81",
+    "description": "岛仔 Daozai｜免费开源的 Windows 桌面灵动岛。看歌词、收消息、复制邮件验证码，把文件拖到岛上暂存。工作台整合日程和待办，还能常驻显示设备电量、系统性能和 AI 额度。支持任务栏停靠、动态皮肤和插件集市。",
+    "homepage": "https://github.com/Renly1994/xiaotang-daozai",
+    "license": {
+        "identifier": "MIT license",
+        "url": "https://github.com/Renly1994/xiaotang-daozai#MIT-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Renly1994/xiaotang-daozai/releases/download/v0.6.81/Daozai-Setup-v0.6.81-x64.exe#/dl.7z",
+            "hash": "335b18052e024b061cc5a5051ddabfa7d839ff2780935f28769ec268aad43ef9"
+        }
+    },
+    "pre_install": "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse",
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:APPDATA\\Daozai\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Daozai\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "daozai.exe",
+    "shortcuts": [
+        [
+            "daozai.exe",
+            "岛仔"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/Renly1994/xiaotang-daozai/releases",
+        "jp": "$[0].tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Renly1994/xiaotang-daozai/releases/download/v$version/Daozai-Setup-v$version-x64.exe#/dl.7z"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

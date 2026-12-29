@@ -1,0 +1,66 @@
+{
+    "version": "1.3.5",
+    "description": "A fast file manager for Windows and macOS that never freezes: tabs, dual panes, archives as folders, Quick Look-style previews. A File Explorer and Finder alternative written in Rust.",
+    "homepage": "https://rustyfiles.com/",
+    "license": {
+        "identifier": "MIT license",
+        "url": "https://github.com/gelenmedya/rustyfiles#MIT-1-ov-file"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/gelenmedya/rustyfiles/releases/download/v1.3.5/rustyfiles-win-Setup.exe#/dl.7z",
+            "hash": "a5d15f64d6b2fc692d145aa2e6d9f44713c93ccb385b381b142581f406d195a9"
+        },
+        "arm64": {
+            "url": "https://github.com/gelenmedya/rustyfiles/releases/download/v1.3.5/rustyfiles-win-arm64-Setup.exe#/dl.7z",
+            "hash": "ccf721dde36ea1439a7e3ced134186744ce6f2509a11329c6baa7e9617746599"
+        }
+    },
+    "pre_install": [
+        "Move-Item -LiteralPath \"$dir\\lib\\app\" -Destination \"$dir.tmp\" -Force",
+        "Remove-Item -Path \"$dir\\*\" -Recurse -Force",
+        "Move-Item -Path \"$dir.tmp\\*\" -Destination \"$dir\" -Force",
+        "Remove-Item -LiteralPath \"$dir.tmp\" -Recurse -Force"
+    ],
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\rustyfiles\" -Target \"$env:LOCALAPPDATA\\rustyfiles\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\\rustyfiles-addons\" -Target \"$env:LOCALAPPDATA\\rustyfiles-addons\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\userdata\" -Target \"$env:APPDATA\\rustyfiles\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\rustyfiles\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\rustyfiles-addons\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\rustyfiles\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": "rustyfiles.exe",
+    "shortcuts": [
+        [
+            "rustyfiles.exe",
+            "rustyfiles"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/gelenmedya/rustyfiles/releases/latest",
+        "jp": "$.tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/gelenmedya/rustyfiles/releases/download/v$version/rustyfiles-win-Setup.exe#/dl.7z"
+            },
+            "arm64": {
+                "url": "https://github.com/gelenmedya/rustyfiles/releases/download/v$version/rustyfiles-win-arm64-Setup.exe#/dl.7z"
+            }
+        }
+    }
+}

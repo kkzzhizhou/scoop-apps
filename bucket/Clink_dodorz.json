@@ -1,0 +1,66 @@
+{
+    "version": "1.9.38",
+    "description": "Powerful Bash-style command line editing for cmd.exe",
+    "homepage": "https://chrisant996.github.io/clink/",
+    "license": "GPL-3.0-only",
+    "url": "https://github.com/chrisant996/clink/releases/download/v1.9.38/clink.1.9.38.b2497f.zip",
+    "hash": "875ac3407b4cdef5d72f4a939eb1c9cbf7d230abeb0f70b0a2044a283f9a296e",
+    "architecture": {
+        "32bit": {
+            "pre_install": [
+                "Remove-Item -Path \"$dir\\clink_x64.exe\", \"$dir\\clink_arm64.exe\", \"$dir\\clink_dll_x64.dll\", \"$dir\\clink_dll_arm64.dll\" -Force",
+                "Copy-Item -Path \"$dir\\clink_x86.exe\" -Destination \"$dir\\clink.exe\" -Force",
+                "Copy-Item -Path \"$dir\\clink.bat\" -Destination \"$dir\\clink-original.bat\" -Force",
+                "$bat = Get-Content \"$dir\\clink.bat\"",
+                "$start = [array]::IndexOf($bat, 'rem -- Forward to appropriate loader, and endlocal before inject tags the prompt.')",
+                "if ($start -lt 0) { throw 'clink.bat changed upstream: loader block not found' }",
+                "$end = $start; while ($bat[$end] -ne ')') { $end++ }",
+                "$bat = @($bat[0..($start - 1)]) + 'rem -- Forward to the single-architecture loader, and endlocal before inject tags the prompt.' + 'endlocal & \"%dp_zero:~1,-1%clink.exe\" %*' + @($bat[($end + 1)..($bat.Length - 1)])",
+                "Set-Content -Path \"$dir\\clink.bat\" -Value ($bat -join [Environment]::NewLine) -Encoding Ascii"
+            ]
+        },
+        "64bit": {
+            "pre_install": [
+                "Remove-Item -Path \"$dir\\clink_x86.exe\", \"$dir\\clink_arm64.exe\", \"$dir\\clink_dll_x86.dll\", \"$dir\\clink_dll_arm64.dll\" -Force",
+                "Copy-Item -Path \"$dir\\clink_x64.exe\" -Destination \"$dir\\clink.exe\" -Force",
+                "Copy-Item -Path \"$dir\\clink.bat\" -Destination \"$dir\\clink-original.bat\" -Force",
+                "$bat = Get-Content \"$dir\\clink.bat\"",
+                "$start = [array]::IndexOf($bat, 'rem -- Forward to appropriate loader, and endlocal before inject tags the prompt.')",
+                "if ($start -lt 0) { throw 'clink.bat changed upstream: loader block not found' }",
+                "$end = $start; while ($bat[$end] -ne ')') { $end++ }",
+                "$bat = @($bat[0..($start - 1)]) + 'rem -- Forward to the single-architecture loader, and endlocal before inject tags the prompt.' + 'endlocal & \"%dp_zero:~1,-1%clink.exe\" %*' + @($bat[($end + 1)..($bat.Length - 1)])",
+                "Set-Content -Path \"$dir\\clink.bat\" -Value ($bat -join [Environment]::NewLine) -Encoding Ascii"
+            ]
+        },
+        "arm64": {
+            "pre_install": [
+                "Remove-Item -Path \"$dir\\clink_x86.exe\", \"$dir\\clink_x64.exe\", \"$dir\\clink_dll_x86.dll\", \"$dir\\clink_dll_x64.dll\" -Force",
+                "Copy-Item -Path \"$dir\\clink_arm64.exe\" -Destination \"$dir\\clink.exe\" -Force",
+                "Copy-Item -Path \"$dir\\clink.bat\" -Destination \"$dir\\clink-original.bat\" -Force",
+                "$bat = Get-Content \"$dir\\clink.bat\"",
+                "$start = [array]::IndexOf($bat, 'rem -- Forward to appropriate loader, and endlocal before inject tags the prompt.')",
+                "if ($start -lt 0) { throw 'clink.bat changed upstream: loader block not found' }",
+                "$end = $start; while ($bat[$end] -ne ')') { $end++ }",
+                "$bat = @($bat[0..($start - 1)]) + 'rem -- Forward to the single-architecture loader, and endlocal before inject tags the prompt.' + 'endlocal & \"%dp_zero:~1,-1%clink.exe\" %*' + @($bat[($end + 1)..($bat.Length - 1)])",
+                "Set-Content -Path \"$dir\\clink.bat\" -Value ($bat -join [Environment]::NewLine) -Encoding Ascii"
+            ]
+        }
+    },
+    "post_install": [
+        "New-Item -Path \"$dir\\Asset\" -ItemType Directory -Force | Out-Null",
+        "Move-Item -Path \"$dir\\*.ico\", \"$dir\\CaskaydiaCoveNerdFontMono-Regular-Subset.woff2\" -Destination \"$dir\\Asset\" -Force",
+        "$html = [IO.File]::ReadAllText(\"$dir\\clink.html\"); [IO.File]::WriteAllText(\"$dir\\clink.html\", $html.Replace(\"url(CaskaydiaCoveNerdFontMono-Regular-Subset.woff2)\", \"url(Asset/CaskaydiaCoveNerdFontMono-Regular-Subset.woff2)\"))"
+    ],
+    "env_set": {
+        "CLINK_DIR": "$dir"
+    },
+    "bin": "clink.bat",
+    "checkver": {
+        "github": "https://github.com/chrisant996/clink",
+        "jsonpath": "$..browser_download_url",
+        "regex": "/v(?<tag>[\\d.]+)/clink\\.([\\d.]+)\\.(?<commit>[\\w.]+)\\.zip"
+    },
+    "autoupdate": {
+        "url": "https://github.com/chrisant996/clink/releases/download/v$matchTag/clink.$version.$matchCommit.zip"
+    }
+}
