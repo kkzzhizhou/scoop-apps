@@ -1,0 +1,43 @@
+{
+    "homepage": "https://uu.163.com/",
+    "description": "Game accelerator created by Netease Inc.",
+    "version": "6.27.1.5268",
+    "license": {
+        "identifier": "EULA",
+        "url": "https://uu.163.com/agreement.html"
+    },
+    "url": "https://uu.gdl.netease.com/5268/UU-6.27.1.exe#/dl.7z",
+    "hash": "8c95f7ce2d641bd9e9a5dc192b0506ed4b83f382a31d34c890f0fdeefbd23c46",
+    "installer": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:APPDATA\\Netease\\UU\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\Netease\\UU\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "shortcuts": [
+        [
+            "uu_launcher.exe",
+            "网易UU"
+        ]
+    ],
+    "checkver": {
+        "script": [
+            "$url = 'https://adl.netease.com/d/g/uu/c/gw?type=pc'",
+            "$response = Invoke-WebRequest -Uri $url -UseBasicParsing",
+            "Write-Output $response.Content"
+        ],
+        "regex": "pc_link = \"https://.*?.gdl.netease.com/(?<build>\\d+)/UU-(?<ver>[\\d.]+).exe",
+        "replace": "${ver}.${build}"
+    },
+    "autoupdate": {
+        "url": "https://uu.gdl.netease.com/$matchBuild/UU-$matchVer.exe#/dl.7z"
+    }
+}

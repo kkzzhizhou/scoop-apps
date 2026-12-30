@@ -1,0 +1,50 @@
+{
+    "version": "0.3.44",
+    "description": "Open-source native 7-in-1 video desktop client: Douyin, Hongguo short dramas, TikTok, Bilibili, YouTube, Renren and TVBox",
+    "homepage": "https://mydouyin.pages.dev/",
+    "license": "Apache-2.0",
+    "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.3.44/mydouyin-0.3.44-windows-amd64.tar.gz",
+    "hash": "32f1bebe16ff0b7ea27404210df2152d209d81a81b5769f04011534259cd2018",
+    "shortcuts": [
+        [
+            "MyDouyin.exe",
+            "MyDouyin"
+        ]
+    ],
+    "persist_external": [
+        [
+            "$env:APPDATA\\Douyin",
+            "data",
+            "directory"
+        ],
+        [
+            "$env:APPDATA\\TikTok",
+            "tiktok",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall"
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/margbug01/MyDouyin/releases/latest",
+        "jsonpath": "$.tag_name",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "url": "https://github.com/margbug01/MyDouyin/releases/download/v$version/mydouyin-$version-windows-amd64.tar.gz",
+        "hash": {
+            "url": "https://api.github.com/repos/margbug01/MyDouyin/releases/latest",
+            "jsonpath": "$.assets[?(@.name=='mydouyin-$version-windows-amd64.tar.gz')].digest"
+        }
+    }
+}

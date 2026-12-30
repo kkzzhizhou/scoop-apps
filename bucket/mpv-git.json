@@ -1,5 +1,5 @@
 {
-    "version": "202612291053",
+    "version": "202612291627",
     "description": "A free, open source, and cross-platform media player",
     "homepage": "https://mpv.io",
     "license": "LGPL-2.1-or-later,GPL-2.0-or-later",
@@ -12,12 +12,12 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-12-29-79b6025643/mpv-x86_64-20261229-git-79b6025643.7z",
-            "hash": "a54628f3d3a4ff71409056d70029c13983e61690cc5e05820acaaf4bc600012b"
+            "url": "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-12-29-58b912f0c0/mpv-x86_64-20261229-git-58b912f0c0.7z",
+            "hash": "7eeca733661c5915b0000762364ebeb77b86fc29250fe0487aec1097a3adad13"
         },
         "arm64": {
-            "url": "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-12-29-79b6025643/mpv-aarch64-20261229-git-79b6025643.7z",
-            "hash": "c15735c758046e70b6a845febbb95ad3c81d1504b5a5fe5e7e0b3f99c63c7ccc"
+            "url": "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-12-29-58b912f0c0/mpv-aarch64-20261229-git-58b912f0c0.7z",
+            "hash": "4e162af4bb04d921b7eb628e1dcc4c0213323935467610f2bba7a99f78c48516"
         }
     },
     "pre_install": "'updater.bat', 'installer' | ForEach-Object { Remove-Item \"$dir\\$_\" -Recurse }",
@@ -31,9 +31,13 @@
     "persist": "portable_config",
     "checkver": {
         "github": "https://api.github.com/repos/zhongfly/mpv-winbuild/releases/latest",
-        "jsonpath": "$..['tag_name', 'name']",
-        "regex": "(?<tag>(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})-(?<commit>[a-f0-9]{10})).*?(?<hour>\\d{2}):(?<minute>\\d{2})",
-        "replace": "${year}${month}${day}${hour}${minute}"
+        "script": [
+            "$tag = [regex]::Match($page, '\"tag_name\"\\s*:\\s*\"(?<tag>[^\"]+)\"').Groups['tag'].Value",
+            "$updated = [regex]::Match($page, '\"updated_at\"\\s*:\\s*\"(?<updated>[^\"]+)\"').Groups['updated'].Value",
+            "if (-not $tag -or -not $updated) { error 'Failed to parse release JSON'; return }",
+            "\"$tag $($updated -replace '[-:TZ]', '')\""
+        ],
+        "regex": "^(?<tag>(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})-(?<commit>[a-f0-9]{10})) (?<version>\\d{12})\\d+$"
     },
     "autoupdate": {
         "architecture": {

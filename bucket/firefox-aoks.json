@@ -1,0 +1,117 @@
+{
+    "##": "Based on https://github.com/ScoopInstaller/Extras/blob/master/bucket/firefox.json with persist-driven first-install data migration and Scoop-specific launch-on-login cleanup.",
+    "version": "162.0.2",
+    "description": "Popular open source web browser.",
+    "homepage": "https://www.firefox.com/",
+    "license": "MPL-2.0",
+    "notes": [
+        "To set profile 'Scoop' as *DEFAULT*, or profiles/settings was lost after update:",
+        "  - Run 'Firefox Profile Manager', choose 'Scoop' then click 'Start Firefox'.",
+        "  - Visit 'about:profiles' page in Firefox to check *DEFAULT* profile.",
+        "For details: https://support.mozilla.org/en-US/kb/profile-manager-create-remove-switch-firefox-profiles",
+        "   ",
+        "Launch-on-login is disabled by default in the Scoop profile to avoid duplicate autostart entries after updates.",
+        "It can still be enabled in Firefox Settings > General > Startup; Scoop updates remove Scoop-owned autostart entries.",
+        "On first install, if Scoop's 'firefox' app (extras) is currently installed, the items in this manifest's 'persist' list are copied from its persist folder and its old Scoop-owned autostart entries and background-update tasks are cleaned up.",
+        "Leftover persist data from an already uninstalled Scoop 'firefox' is ignored.",
+        "If Scoop's 'firefox' is not installed but Mozilla Firefox is, its active profile and matching install data (for example 'distribution') are imported.",
+        "Existing data is copied, not moved; close Firefox during installation so the profile can be imported."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://archive.mozilla.org/pub/firefox/releases/162.0.2/win64/en-US/Firefox%20Setup%20162.0.2.exe#/dl.7z",
+            "hash": "sha512:c6c45593d5e366cd233c7eadb7dbd1a42d58a0a6fb4745f015f3be883500ec27f1cbd0f91e4a7c99a3ae0c34482140477720262319b51d0e41574a885a07bdbc"
+        },
+        "32bit": {
+            "url": "https://archive.mozilla.org/pub/firefox/releases/162.0.2/win32/en-US/Firefox%20Setup%20162.0.2.exe#/dl.7z",
+            "hash": "sha512:59f1329f33d0c18e27cf652b66fa0a8ae18c22de5e4d026cbe6119baaff8ee2dc89049a2b3663b14186cd649b721a5e36b5f66756c10b056b60f011126c9a533"
+        },
+        "arm64": {
+            "url": "https://archive.mozilla.org/pub/firefox/releases/162.0.2/win64-aarch64/en-US/Firefox%20Setup%20162.0.2.exe#/dl.7z",
+            "hash": "sha512:aa9006f0fcaff734016815d1fa3c8c4621338671ca4560e6b482bfe52fb3f8aeb53cd40f2b3caae32b52f4532bc2627a9ff1c5f017eca4230bf289053b458699"
+        }
+    },
+    "extract_dir": "core",
+    "pre_install": [
+        "$migrateUrl = 'https://raw.githubusercontent.com/AntonOks/scoop-aoks/master/scripts/firefox/firefox-migrate.ps1'",
+        "try {",
+        "  $migrateScript = (Invoke-WebRequest -Uri $migrateUrl -UseBasicParsing).Content",
+        "  & ([scriptblock]::Create($migrateScript)) -PersistDir $persist_dir -PersistItems $manifest.persist -ScoopDir $scoopdir -GlobalDir $globaldir",
+        "} catch {",
+        "  warn \"Firefox pre-install migration failed: $($_.Exception.Message)\"",
+        "}"
+    ],
+    "post_install": [
+        "$cleanupUrl = 'https://raw.githubusercontent.com/AntonOks/scoop-aoks/master/scripts/firefox/firefox-cleanup.ps1'",
+        "$cleanupArgs = @{ Dir = $dir; PersistDir = $persist_dir }",
+        "if ($env:SCOOP_FIREFOX_MIGRATED_APP_DIR) { $cleanupArgs.ExtraAppDir = @($env:SCOOP_FIREFOX_MIGRATED_APP_DIR) }",
+        "try {",
+        "  $cleanupScript = (Invoke-WebRequest -Uri $cleanupUrl -UseBasicParsing).Content",
+        "  & ([scriptblock]::Create($cleanupScript)) @cleanupArgs",
+        "} catch {",
+        "  warn \"Firefox post-install cleanup failed: $($_.Exception.Message)\"",
+        "} finally {",
+        "  Remove-Item Env:\\SCOOP_FIREFOX_MIGRATED_APP_DIR -ErrorAction SilentlyContinue",
+        "}",
+        "firefox -CreateProfile \"Scoop $persist_dir\\profile\"",
+        "$Addition = \"$persist_dir\\addition\"",
+        "if (Test-Path $Addition) {",
+        "  info 'Copying additional items...'",
+        "  Copy-Item -Path $Addition\\* -Destination $dir -Force -Recurse -ErrorAction SilentlyContinue",
+        "}"
+    ],
+    "pre_uninstall": [
+        "$cleanupUrl = 'https://raw.githubusercontent.com/AntonOks/scoop-aoks/master/scripts/firefox/firefox-cleanup.ps1'",
+        "try {",
+        "  $cleanupScript = (Invoke-WebRequest -Uri $cleanupUrl -UseBasicParsing).Content",
+        "  & ([scriptblock]::Create($cleanupScript)) -Dir $dir -PersistDir $persist_dir -Uninstall",
+        "} catch {",
+        "  warn \"Firefox pre-uninstall cleanup failed: $($_.Exception.Message)\"",
+        "}"
+    ],
+    "bin": "firefox.exe",
+    "shortcuts": [
+        [
+            "firefox.exe",
+            "Firefox"
+        ],
+        [
+            "firefox.exe",
+            "Firefox Profile Manager",
+            "-P"
+        ]
+    ],
+    "persist": [
+        "distribution",
+        "profile"
+    ],
+    "checkver": {
+        "url": "https://product-details.mozilla.org/1.0/firefox_versions.json",
+        "jsonpath": "$.LATEST_FIREFOX_VERSION"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://archive.mozilla.org/pub/firefox/releases/$version/win64/en-US/Firefox%20Setup%20$version.exe#/dl.7z",
+                "hash": {
+                    "url": "https://archive.mozilla.org/pub/firefox/releases/$version/SHA512SUMS",
+                    "regex": "$sha512\\s+win64/en-US/$basename"
+                }
+            },
+            "32bit": {
+                "url": "https://archive.mozilla.org/pub/firefox/releases/$version/win32/en-US/Firefox%20Setup%20$version.exe#/dl.7z",
+                "hash": {
+                    "url": "https://archive.mozilla.org/pub/firefox/releases/$version/SHA512SUMS",
+                    "regex": "$sha512\\s+win32/en-US/$basename"
+                }
+            },
+            "arm64": {
+                "url": "https://archive.mozilla.org/pub/firefox/releases/$version/win64-aarch64/en-US/Firefox%20Setup%20$version.exe#/dl.7z",
+                "hash": {
+                    "url": "https://archive.mozilla.org/pub/firefox/releases/$version/SHA512SUMS",
+                    "regex": "$sha512\\s+win64-aarch64/en-US/$basename"
+                }
+            }
+        }
+    }
+}

@@ -1,36 +1,42 @@
 {
-    "version": "0.4.0-rc.1",
-    "description": "DeepSeek Harness desktop application with a bundled DSH runtime and external plugins.",
-    "homepage": "https://www.deepseek.com/",
+    "version": "0.4.1",
+    "description": "DeepSeek official desktop client for the Harness agent runtime, supporting background tasks, local file access and plugin management.",
+    "homepage": "https://www.deepseek.com/download",
     "license": "MIT",
+    "notes": [
+        "DeepSeek Harness official desktop app (Electron NSIS installer, 64-bit).",
+        "Two-layer extraction: Scoop 7z-extracts the NSIS installer, then the inner $PLUGINSDIR\\app-64.7z is expanded, which contains 'DeepSeek Harness.exe'.",
+        "The Windows download URL is versionless (dsh-latest-windows-x64.exe); Scoop autoupdate recomputes the SHA-256 by downloading the new installer, so updates may take a while.",
+        "Version is sourced from the deepseek-ai/deepseek-harness GitHub releases, which mirror the desktop client releases."
+    ],
     "architecture": {
         "64bit": {
-            "url": "https://download.deepseek.com/dsh-desk/bin/win-x64/deepseek-harness-0.4.0-rc.1-win-x64.exe#/dl.7z",
-            "hash": "sha512:7acc00c3b128c470d74b4d3631587f3736408df2183c689a0c2c49dc497341ea6c1ac6a56d01cf6d59c1fddb2b97d43db464ed5d919a1ca151db2479d85a4a55"
+            "url": "https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe#/dl.7z",
+            "hash": "59ef176c0375c5527088efef75194fc6426e96b679c2b5e5ed1639406bdd9065",
+            "installer": {
+                "script": [
+                    "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\" -Removal",
+                    "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\Uninstall DeepSeek Harness.exe\" -Recurse -Force -ErrorAction SilentlyContinue"
+                ]
+            }
         }
     },
-    "pre_install": "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
-    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\Uninstall*\" -Force -Recurse -ErrorAction SilentlyContinue | Out-Null",
+    "bin": "DeepSeek Harness.exe",
     "shortcuts": [
         [
             "DeepSeek Harness.exe",
             "DeepSeek Harness"
         ]
     ],
-    "persist": "AppData",
     "checkver": {
-        "url": "https://download.deepseek.com/dsh-desk/feeds/win-x64/nightly.yml",
-        "regex": "version:\\s*(?<version>\\S+)"
+        "url": "https://github.com/deepseek-ai/deepseek-harness/releases",
+        "regex": "/releases/tag/dsh-v([\\d.]+(?:-rc\\.[\\d]+)?)"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://download.deepseek.com/dsh-desk/bin/win-x64/deepseek-harness-$version-win-x64.exe#/dl.7z"
+                "url": "https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe#/dl.7z"
             }
-        },
-        "hash": {
-            "url": "https://download.deepseek.com/dsh-desk/feeds/win-x64/nightly.yml",
-            "regex": "(?m)^sha512:\\s*>-\\s*\\r?\\n\\s*$base64"
         }
     }
 }

@@ -120,8 +120,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - SayCV/scoop-cvp
 - Weidows-projects/scoop-3rd
 - TianXiaTech/scoop-txt
-- seumsc/scoop-seu
 - starise/Scoop-Confetti
+- seumsc/scoop-seu
 - starise/Scoop-Gaming
 - iquiw/scoop-bucket
 - 42wim/scoop-bucket

@@ -4,9 +4,14 @@
     "homepage": "https://uuyc.163.com",
     "license": "Unknown",
     "url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd#/UURemote_Setup.exe",
-    "hash": "28d5fd650e67d5ad88c68553a799ccb947b563183bdd3370364183601242bf00",
+    "hash": "b0b793768a512d1c4f0dcf5179099834903129494e2553b52ade8350ac69a81d",
     "installer": {
-        "script": "Invoke-ExternalCommand \"$dir\\UURemote_Setup.exe\" -ArgumentList '/S', \"/D=$dir\" -RunAs"
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name extras-cn) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:LOCALAPPDATA\\GameViewer\"",
+            "Remove-Module -Name AppsUtils",
+            "Invoke-ExternalCommand \"$dir\\UURemote_Setup.exe\" -ArgumentList '/S', \"/D=$dir\" -RunAs"
+        ]
     },
     "shortcuts": [
         [
@@ -20,6 +25,9 @@
     ],
     "uninstaller": {
         "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name extras-cn) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\GameViewer\"",
+            "Remove-Module -Name AppsUtils",
             "attrib -R /L \"$dir\\GameViewer\\Download\"",
             "Remove-Item \"$dir\\GameViewer\\Download\" -Recurse -Force -ErrorAction SilentlyContinue",
             "attrib -R /L \"$dir\\GameViewer\\config\"",

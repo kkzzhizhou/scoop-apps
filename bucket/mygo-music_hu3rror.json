@@ -1,0 +1,77 @@
+{
+    "version": "0.1.27",
+    "description": "A native music player you extend with plugins",
+    "homepage": "https://music.egoist.dev",
+    "license": "AGPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/egoist/mygo-music/releases/download/v0.1.27/mygo-music-0.1.27-windows-amd64.tar.gz",
+            "hash": "d95f3912080fbefd275fab3b7f13951f2aeff5b99a60d71db85f4e140fec79cc"
+        },
+        "arm64": {
+            "url": "https://github.com/egoist/mygo-music/releases/download/v0.1.27/mygo-music-0.1.27-windows-arm64.tar.gz",
+            "hash": "e64b85f598b3c50090e05c674641752ecc8ae207d400ad37a246c97c615b81f6"
+        }
+    },
+    "bin": [
+        [
+            "MyGo Music.exe",
+            "mygo-music"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "MyGo Music.exe",
+            "MyGo Music"
+        ]
+    ],
+    "persist_external": [
+        [
+            "$env:AppData\\MyGo Music",
+            "data",
+            "directory"
+        ],
+        [
+            "$env:LocalAppData\\MyGo Music",
+            "cache",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall"
+    ],
+    "notes": [
+        "Turn off Settings > Updates > Check for Updates Automatically, or the app updates itself inside Scoop's install directory. Update with: scoop update mygo-music",
+        "Settings, plugins and models are kept in persist\\mygo-music via persist_external - purge with: scoop uninstall mygo-music -p"
+    ],
+    "checkver": {
+        "github": "https://github.com/egoist/mygo-music"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/egoist/mygo-music/releases/download/v$version/mygo-music-$version-windows-amd64.tar.gz",
+                "hash": {
+                    "url": "https://api.github.com/repos/egoist/mygo-music/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='mygo-music-$version-windows-amd64.tar.gz')].digest"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/egoist/mygo-music/releases/download/v$version/mygo-music-$version-windows-arm64.tar.gz",
+                "hash": {
+                    "url": "https://api.github.com/repos/egoist/mygo-music/releases/tags/v$version",
+                    "jsonpath": "$.assets[?(@.name=='mygo-music-$version-windows-arm64.tar.gz')].digest"
+                }
+            }
+        }
+    }
+}
