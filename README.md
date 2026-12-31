@@ -93,6 +93,7 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - charmbracelet/scoop-bucket
 - TheRandomLabs/Scoop-Bucket
 - everyx/scoop-bucket
+- Qv2ray/mochi
 - hu3rror/scoop-muggle
 - DoveBoy/Apps
 - EFLKumo/jam
@@ -110,11 +111,11 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - kengwang/scoop-ctftools-bucket
 - brian6932/dank-scoop
 - ygguorun/scoop-bucket
+- aliesbelik/poldi
 - ocodo/wezterm-alt-windows-icon-builds
 - Velgus/Scoop-Portapps
 - batkiz/backit
 - asimov-platform/scoop-bucket
-- aliesbelik/poldi
 - Darkatse/Scoop-Darkatse
 - mo-san/scoop-bucket
 - SayCV/scoop-cvp
@@ -142,8 +143,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - p8rdev/scoop-portableapps
 - excitoon/scoop-user
 - zeldrisho/scoop-bucket
-- HUMORCE/nuke
 - Myraxion/Rojem-Scoop
+- HUMORCE/nuke
 - littleli/Scoop-littleli
 - bright-angel/scoop-bucket
 - Dicklesworthstone/scoop-bucket

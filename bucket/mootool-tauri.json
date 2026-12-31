@@ -1,0 +1,49 @@
+{
+    "version": "1.2.1",
+    "description": "Handy tool set for developers. 开发者常备小工具",
+    "homepage": "https://mootool.luoboduner.com/",
+    "license": {
+        "identifier": "MIT license",
+        "url": "https://github.com/rememberber/MooTool#MIT-1-ov-file"
+    },
+    "url": "https://github.com/rememberber/MooTool/releases/download/next-tauri-v1.2.1/MooTool-Next-Tauri-1.2.1-win-x64-setup.exe#/dl.7z",
+    "hash": "ecb8dff3308e99924817737cb0267bfbcb918dece436483305da6c7d3f65119d",
+    "pre_install": "Remove-Item \"$dir\\`$*\", \"$dir\\uninst*\" -Force -Recurse",
+    "installer": {
+        "script": [
+            "# handle runtime cache",
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\appdata\" -Target \"$env:LOCALAPPDATA\\com.rememberber.mootool.next.tauri\"",
+            "Mount-ExternalRuntimeData -Source \"$persist_dir\\userdata\" -Target \"$env:APPDATA\\com.rememberber.mootool.next.tauri\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Import-Module $(Join-Path $(Find-BucketDirectory -Root -Name apps) scripts/AppsUtils.psm1)",
+            "Dismount-ExternalRuntimeData -Target \"$env:LOCALAPPDATA\\com.rememberber.mootool.next.tauri\"",
+            "Dismount-ExternalRuntimeData -Target \"$env:APPDATA\\com.rememberber.mootool.next.tauri\"",
+            "Remove-Module -Name AppsUtils"
+        ]
+    },
+    "bin": [
+        [
+            "mootool-next-tauri.exe",
+            "MooToolNextTauri"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "mootool-next-tauri.exe",
+            "MooToolNextTauri"
+        ]
+    ],
+    "checkver": {
+        "github": "https://api.github.com/repos/rememberber/MooTool/releases",
+        "jp": "$[*].tag_name",
+        "regex": "next-tauri-v([\\d.]+)"
+    },
+    "autoupdate": {
+        "url": "https://github.com/rememberber/MooTool/releases/download/next-tauri-v$version/MooTool-Next-Tauri-$version-win-x64-setup.exe#/dl.7z"
+    }
+}
