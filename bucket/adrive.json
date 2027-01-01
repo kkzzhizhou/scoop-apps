@@ -3,7 +3,7 @@
     "description": "阿里云盘是一款速度快、不打扰、够安全、易于分享的网盘，由阿里巴巴集团出品",
     "homepage": "https://www.aliyundrive.com/",
     "license": "Unknown",
-    "url": "https://sw.pcmgr.qq.com/586847919de2484c5196db8675474767/6a609cbc/spcmgr/download/aDrive-6.9.3.exe#/dl.7z",
+    "url": "https://cdn.aliyundrive.net/downloads/apps/desktop/update/6.9.3/win32/x64/aDrive-6.9.3.exe#/sourceforge.net.7z",
     "hash": "3ccbdfa920528bd0295c1197a84bcd552cc1cfe2bf2ad722ace7d5dd93bdb281",
     "shortcuts": [
         [
@@ -16,13 +16,17 @@
         "Remove-Item -Force -Recurse \"$dir\\`$TEMP\""
     ],
     "checkver": {
+        "url": "https://www.aliyundrive.com/desktop/version/update.json",
         "script": [
-            "$resp = Invoke-WebRequest -UseBasicParsing -Uri 'https://luban.m.qq.com/api/public/software-manager/softwareProxy' -Body 'cmdid=3318&jprxReq%5Breq%5D%5Bsoft_id_list%5D%5B%5D=28156' -Method 'POST'",
-            "Write-Output $resp.Content"
+            "$baseUrl = ($page | ConvertFrom-Json).url",
+            "if ($baseUrl -match '/(\\d+\\.\\d+\\.\\d+)/?$') {",
+            "    $release = $Matches[1]",
+            "    if ([version]$release -gt [version]$json.version) { $release } else { $json.version }",
+            "}"
         ],
-        "regex": "\"ver_name\":\"([\\d\\.]+)\".+\"download_https_url\":\"https://(?<url>.+exe)\""
+        "regex": "^(\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)$"
     },
     "autoupdate": {
-        "url": "https://$matchUrl#/dl.7z"
+        "url": "https://cdn.aliyundrive.net/downloads/apps/desktop/update/$matchHead/win32/x64/aDrive-$matchHead.exe#/sourceforge.net.7z"
     }
 }
