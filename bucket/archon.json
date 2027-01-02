@@ -29,20 +29,21 @@
     },
     "pre_install": [
         "$targetPath = \"$env:LocalAppData\\Programs\\Archon App\"",
-        "if (Test-Path \"$targetPath\") {",
-        "    Remove-Item -Path \"$targetPath\" -Force -Recurse",
+        "if (Test-Path -LiteralPath \"$targetPath\") {",
+        "    Remove-Item -LiteralPath \"$targetPath\" -Force -Recurse",
         "}",
         "New-Item \"$targetPath\" -ItemType Junction -Target \"$dir\" | Out-Null"
     ],
     "post_install": [
-        "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+        "Copy-Item -LiteralPath \"$bucketsdir\\$bucket\\scripts\\ExternalRuntimeData.psm1\" -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+        "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
         "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:AppData\\Archon App\"",
         "Remove-Module -Name ExternalRuntimeData"
     ],
     "uninstaller": {
         "script": [
-            "Remove-Item -Path \"$env:LocalAppData\\Programs\\Archon App\" -Force -Recurse -ErrorAction SilentlyContinue",
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Remove-Item -LiteralPath \"$env:LocalAppData\\Programs\\Archon App\" -Force -Recurse -ErrorAction SilentlyContinue",
+            "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Dismount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:AppData\\Archon App\"",
             "Remove-Module -Name ExternalRuntimeData"
         ]

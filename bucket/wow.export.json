@@ -9,13 +9,14 @@
     "url": "https://github.com/Kruithne/wow.export/releases/download/0.2.21/portable-wow-export-win-x64-0.2.21.zip",
     "hash": "a8a8ed40bbbba437672f16b75ed2505a74b4174f80e59316a67864196b20416d",
     "post_install": [
-        "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+        "Copy-Item -LiteralPath \"$bucketsdir\\$bucket\\scripts\\ExternalRuntimeData.psm1\" -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+        "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
         "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:LocalAppData\\wow.export\"",
         "Remove-Module -Name ExternalRuntimeData"
     ],
     "uninstaller": {
         "script": [
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Dismount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:LocalAppData\\wow.export\"",
             "Remove-Module -Name ExternalRuntimeData"
         ]

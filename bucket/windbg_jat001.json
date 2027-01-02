@@ -13,11 +13,11 @@
     "installer": {
         "script": [
             "$arch = @{ '64bit' = 'x64'; '32bit' = 'x86'; 'arm64' = 'arm64' }[$architecture]",
-            "$xml = [xml](Get-Content \"$dir\\bundle\\AppxMetadata\\AppxBundleManifest.xml\" -Raw)",
+            "$xml = [xml](Get-Content -LiteralPath \"$dir\\bundle\\AppxMetadata\\AppxBundleManifest.xml\" -Raw)",
             "$pkg = @($xml.Bundle.Packages.Package | Where-Object { $_.Type -eq 'application' -and $_.Architecture -eq $arch })",
             "if ($pkg.Count -ne 1) { throw \"Expected 1 '$arch' package in AppxBundleManifest.xml, found $($pkg.Count).\" }",
             "Expand-7zipArchive (Join-Path \"$dir\\bundle\" $pkg[0].FileName) $dir -Removal",
-            "Remove-Item \"$dir\\bundle\" -Recurse -Force"
+            "Remove-Item -LiteralPath \"$dir\\bundle\" -Recurse -Force"
         ]
     },
     "bin": [

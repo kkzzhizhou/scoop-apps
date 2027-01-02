@@ -6,13 +6,30 @@
         "identifier": "Shareware",
         "url": "https://www.sublimehq.com/eula"
     },
-    "notes": "Sublime Merge may be downloaded and evaluated for free, however a license must be purchased for continued use. There is currently no enforced time limit for the evaluation. For more information please see https://www.sublimemerge.com/",
+    "notes": [
+        "Sublime Merge may be downloaded and evaluated for free, however a license must be purchased for continued use. There is currently no enforced time limit for the evaluation. For more information please see https://www.sublimemerge.com/",
+        "Add Sublime Merge as a context menu option by running:",
+        "reg import \"$dir\\install-context.reg\""
+    ],
     "architecture": {
         "64bit": {
             "url": "https://download.sublimetext.com/sublime_merge_build_2135_x64.zip",
             "hash": "fa328a1f6d9ec77ad868030412cc47338b05dee0ad10db4bc57df847c67da6b0"
         }
     },
+    "post_install": [
+        "$exepath = \"$dir\\sublime_merge.exe\".Replace('\\', '\\\\')",
+        "'install-context.reg', 'uninstall-context.reg' | ForEach-Object {",
+        "    if (Test-Path -LiteralPath \"$bucketsdir\\$bucket\\scripts\\$app\\$_\") {",
+        "        $content = Get-Content -LiteralPath \"$bucketsdir\\$bucket\\scripts\\$app\\$_\"",
+        "        $content = $content.Replace('$sublime-merge-path', $exepath)",
+        "        if ($global) {",
+        "            $content = $content.Replace('HKEY_CURRENT_USER', 'HKEY_LOCAL_MACHINE')",
+        "        }",
+        "        $content | Set-Content -LiteralPath \"$dir\\$_\" -Encoding ascii",
+        "    }",
+        "}"
+    ],
     "bin": "smerge.exe",
     "shortcuts": [
         [
@@ -21,6 +38,9 @@
         ]
     ],
     "persist": "Data",
+    "uninstaller": {
+        "script": "if (($cmd -eq 'uninstall') -and (Test-Path -LiteralPath \"$dir\\uninstall-context.reg\")) { reg import \"$dir\\uninstall-context.reg\" }"
+    },
     "checkver": {
         "url": "https://www.sublimemerge.com/updates/dev_update_check",
         "jsonpath": "$.latest_version"

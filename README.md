@@ -143,8 +143,8 @@ scoop bucket add apps https://github.com/kkzzhizhou/scoop-apps
 - p8rdev/scoop-portableapps
 - excitoon/scoop-user
 - zeldrisho/scoop-bucket
-- Myraxion/Rojem-Scoop
 - HUMORCE/nuke
+- Myraxion/Rojem-Scoop
 - littleli/Scoop-littleli
 - bright-angel/scoop-bucket
 - Dicklesworthstone/scoop-bucket

@@ -21,12 +21,13 @@
     "homepage": "https://meeting.tencent.com",
     "installer": {
         "script": [
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Copy-Item -LiteralPath \"$bucketsdir\\$bucket\\scripts\\ExternalRuntimeData.psm1\" -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+            "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:APPDATA\\Tencent\\WeMeet\"",
             "Remove-Module -Name ExternalRuntimeData",
             "Get-ChildItem -LiteralPath $dir -Filter '$_*' -Force | Rename-Item -NewName $version -Force",
             "Remove-Item \"$dir\\`$*\" -Recurse -Force -ErrorAction SilentlyContinue",
-            "Remove-Item \"$dir\\wemeetapp_new.exe\" -Force -ErrorAction SilentlyContinue",
+            "Remove-Item -LiteralPath \"$dir\\wemeetapp_new.exe\" -Force -ErrorAction SilentlyContinue",
             "create_startmenu_shortcuts $manifest $original_dir $global $architecture",
             "$manifest.shortcuts = @()"
         ]
@@ -43,7 +44,7 @@
     ],
     "uninstaller": {
         "script": [
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Dismount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:APPDATA\\Tencent\\WeMeet\"",
             "Remove-Module -Name ExternalRuntimeData"
         ]

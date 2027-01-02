@@ -1,42 +1,127 @@
 {
-    "version": "0.9.7",
-    "description": "A multi-platform proxy client based on ClashMeta, simple and easy to use, open-source and ad-free.",
-    "homepage": "https://concord-net.github.io/FlClash/",
+    "version": "0.9.8-pre.1.2",
+    "description": "A multi-platform proxy client based on Concord, simple and easy to use, open-source and ad-free.",
+    "homepage": "https://github.com/concord-net/FlClash",
     "license": "GPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-amd64-portable.zip",
-            "hash": "701ecf2e6e26b3eb703f1adc32283a72319a1f7b1a24f49857794c94a667edad"
+            "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.8-pre.1%2B2/FlClash-0.9.8-pre.1.2-windows-amd64-portable.zip",
+            "hash": "b4e2b2748db59e3d2f2c05b91f9d1c41f7c05b2c7782850fa4df083161f32fcf"
         },
         "arm64": {
-            "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-arm64-portable.zip",
-            "hash": "893e1340450c64c6a9a09e25817e1fd4dbf1f2ac9d8b57559913abea644f261d"
+            "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.8-pre.1%2B2/FlClash-0.9.8-pre.1.2-windows-arm64-portable.zip",
+            "hash": "cf8542931a65a86d5f4c77254b40a779c704beeeb7071305a7b40824e6e0b748"
         }
     },
+    "persist": "portable",
+    "post_install": [
+        "$legacyAppData = \"$env:APPDATA\\com.follow\\clash\"",
+        "$legacyPersist = \"$persist_dir\\Roaming\"",
+        "$portableDir = \"$persist_dir\\portable\"",
+        "$portableUser = \"$portableDir\\user\"",
+        "$portableCache = \"$portableDir\\cache\"",
+        "function Normalize-WinPath($p) {",
+        "    $s = $p.ToString()",
+        "    if ($s.StartsWith('\\\\?\\') -or $s.StartsWith('\\??\\')) { $s = $s.Substring(4) }",
+        "    return $s.TrimEnd('\\', '/')",
+        "}",
+        "function Test-JunctionTarget($item, $expectedTarget) {",
+        "    if (-not $item -or -not ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) { return $false }",
+        "    $target = if ($item.PSObject.Properties['LinkTarget'] -and $item.LinkTarget) { $item.LinkTarget } else { $item.Target }",
+        "    if ($target -is [array]) { $target = $target[0] }",
+        "    if (-not $target) { return $false }",
+        "    return (Normalize-WinPath $target) -ieq (Normalize-WinPath $expectedTarget)",
+        "}",
+        "function Remove-LegacyAppDataJunction($appDataPath, $expectedTarget) {",
+        "    $item = Get-Item -LiteralPath $appDataPath -Force -ErrorAction SilentlyContinue",
+        "    if (Test-JunctionTarget $item $expectedTarget) {",
+        "        [System.IO.Directory]::Delete($appDataPath)",
+        "        $parent = Split-Path -Path $appDataPath -Parent",
+        "        if ((Test-Path -LiteralPath $parent) -and -not (Get-ChildItem -LiteralPath $parent -Force -ErrorAction SilentlyContinue | Select-Object -First 1)) {",
+        "            Remove-Item -LiteralPath $parent -Force -ErrorAction SilentlyContinue",
+        "        }",
+        "    }",
+        "}",
+        "$legacyHasData = (Test-Path -LiteralPath $legacyPersist) -and [bool](Get-ChildItem -LiteralPath $legacyPersist -Force -ErrorAction SilentlyContinue | Select-Object -First 1)",
+        "$portableHasData = (Test-Path -LiteralPath $portableUser) -and [bool](Get-ChildItem -LiteralPath $portableUser -Force -ErrorAction SilentlyContinue | Select-Object -First 1)",
+        "if ($legacyHasData -and -not $portableHasData) {",
+        "    $staging = \"$portableDir\\user.migrating\"",
+        "    $transient = @('FlClash.lock', 'host.json', 'temp', 'database.sqlite-shm', 'usage.sqlite-shm', 'accepted.json', 'accepted')",
+        "    try {",
+        "        New-Item -ItemType Directory -Path $portableDir -Force -ErrorAction Stop | Out-Null",
+        "        if (Test-Path -LiteralPath $staging) {",
+        "            Remove-Item -LiteralPath $staging -Force -Recurse -ErrorAction Stop",
+        "        }",
+        "        if (Test-Path -LiteralPath $portableUser) {",
+        "            Remove-Item -LiteralPath $portableUser -Force -ErrorAction Stop",
+        "        }",
+        "        Move-Item -LiteralPath $legacyPersist -Destination $staging -Force -ErrorAction Stop",
+        "        foreach ($name in $transient) {",
+        "            $p = Join-Path -Path $staging -ChildPath $name",
+        "            if (Test-Path -LiteralPath $p) {",
+        "                Remove-Item -LiteralPath $p -Force -Recurse -ErrorAction SilentlyContinue",
+        "            }",
+        "        }",
+        "        Rename-Item -LiteralPath $staging -NewName 'user' -Force -ErrorAction Stop",
+        "        New-Item -ItemType Directory -Path $portableCache -Force -ErrorAction Stop | Out-Null",
+        "        Remove-LegacyAppDataJunction $legacyAppData $legacyPersist",
+        "        Write-Host \"Migrated legacy FlClash persist data to '$portableUser'.\" -ForegroundColor Green",
+        "    } catch {",
+        "        if ((Test-Path -LiteralPath $staging) -and -not (Test-Path -LiteralPath $legacyPersist)) {",
+        "            Move-Item -LiteralPath $staging -Destination $legacyPersist -Force -ErrorAction SilentlyContinue",
+        "        }",
+        "        Write-Warning \"Failed to migrate legacy data from '$legacyPersist' (is FlClash still running?): $($_.Exception.Message)\"",
+        "        Write-Warning \"Close FlClash completely, then move '$legacyPersist' to '$portableUser' and remove the junction at '$legacyAppData'.\"",
+        "    }",
+        "} elseif ($legacyHasData -and $portableHasData) {",
+        "    Remove-LegacyAppDataJunction $legacyAppData $legacyPersist",
+        "    Write-Warning \"Existing portable data found at '$portableUser'; legacy data at '$legacyPersist' was kept untouched.\"",
+        "} else {",
+        "    Remove-LegacyAppDataJunction $legacyAppData $legacyPersist",
+        "    if (Test-Path -LiteralPath $legacyPersist) {",
+        "        Remove-Item -LiteralPath $legacyPersist -Force -ErrorAction SilentlyContinue",
+        "    }",
+        "}"
+    ],
+    "pre_uninstall": [
+        "$hostExe = \"$dir\\host\\FlClash.exe\"",
+        "if (Test-Path -LiteralPath $hostExe) {",
+        "    $proc = Start-Process -FilePath $hostExe -ArgumentList '--quit' -WindowStyle Hidden -PassThru -ErrorAction SilentlyContinue",
+        "    if ($proc) { $null = $proc.WaitForExit(15000) }",
+        "}",
+        "if ($cmd -eq 'uninstall') {",
+        "    $svc = Get-Service -Name 'FlClashHelperService' -ErrorAction SilentlyContinue",
+        "    if ($svc) {",
+        "        $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+        "        $helperExe = \"$dir\\FlClashHelperService.exe\"",
+        "        if ($isAdmin -and (Test-Path -LiteralPath $helperExe)) {",
+        "            $p = Start-Process -FilePath $helperExe -ArgumentList 'uninstall' -WindowStyle Hidden -PassThru -ErrorAction SilentlyContinue",
+        "            if ($p) { $null = $p.WaitForExit(15000) }",
+        "        } else {",
+        "            Write-Warning 'FlClashHelperService is still installed. Run \"C:\\Program Files\\FlClashHelperService\\FlClashHelperService.exe\" uninstall as Administrator to remove it.'",
+        "        }",
+        "    }",
+        "}"
+    ],
+    "bin": "bin\\flc.exe",
     "shortcuts": [
         [
             "FlClash.exe",
             "FlClash"
         ]
     ],
-    "uninstaller": {
-        "script": [
-            "if (-not (Get-Service -Name \"FlClashHelperService\" -ErrorAction SilentlyContinue)) { return }",
-            "Write-Host \"`nInstallation of `'FlClashHelperService`' detected, it may suspend scoop uninstallation or cleanup process.\" -ForegroundColor DarkYellow",
-            "Write-Host \"In this case, open the updated app before cleanup or run following command with administrator privilege:\" -ForegroundColor DarkYellow",
-            "Write-Host \"sc.exe stop FlClashHelperService | Out-Null; sc.exe delete FlClashHelperService | Out-Null\" -ForegroundColor DarkYellow"
-        ]
-    },
     "checkver": {
-        "github": "https://github.com/concord-net/FlClash"
+        "url": "https://api.github.com/repos/concord-net/FlClash/releases",
+        "regex": "releases/download/(?<tag>[^/\"]+)/FlClash-(?<version>[\\d.]+(?:-[\\w.]+)?)-windows-amd64-portable\\.zip",
+        "replace": "${version}"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/concord-net/FlClash/releases/download/v$version/FlClash-$version-windows-amd64-portable.zip"
+                "url": "https://github.com/concord-net/FlClash/releases/download/$matchTag/FlClash-$version-windows-amd64-portable.zip"
             },
             "arm64": {
-                "url": "https://github.com/concord-net/FlClash/releases/download/v$version/FlClash-$version-windows-arm64-portable.zip"
+                "url": "https://github.com/concord-net/FlClash/releases/download/$matchTag/FlClash-$version-windows-arm64-portable.zip"
             }
         },
         "hash": {

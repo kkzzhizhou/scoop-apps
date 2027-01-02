@@ -1,40 +1,56 @@
 {
-    "##": [
-        "https://www.netlimiter.com/docs/installation/command-line-options",
-        "https://www.advancedinstaller.com/user-guide/exe-setup-file.html",
-        "TODO:",
-        "    Properly uninstall. Some services are running."
-    ],
-    "version": "5.3.28.0",
+    "##": "https://www.netlimiter.com/docs/installation/command-line-options",
+    "version": "5.5.1.0",
     "description": "NetLimiter. Internet traffic control and monitoring tool designed for Windows.",
     "homepage": "https://www.netlimiter.com",
     "license": "Freeware",
     "notes": [
         "Restarting system after installation is recommended.",
-        "Some functions could behave incorrectly without restart."
+        "Some functions could behave incorrectly without restart.",
+        "The installer will prompt for administrator rights."
     ],
-    "url": "https://www.netlimiter.com/download/nl/netlimiter-5.3.28.0.exe",
-    "hash": "e80ca0bff71f96a1392aef16cee1e94472af131907bff7facff7b05807c06469",
+    "architecture": {
+        "64bit": {
+            "url": "https://download.netlimiter.com/nl/5.5.1.0/netlimiter-5.5.1.0-x64.msi#/_setup.msi_",
+            "hash": "8e656125ea98e7e4b788cc13f7531e9d037b535b525e480dc75a026c64cc7c3f"
+        },
+        "arm64": {
+            "url": "https://download.netlimiter.com/nl/5.5.1.0/netlimiter-5.5.1.0-arm64.msi#/_setup.msi_",
+            "hash": "7dc3a3bc5f922bdcea3763349234ea71867217d2b538674bd04bc2632aca2671"
+        },
+        "32bit": {
+            "url": "https://download.netlimiter.com/nl/5.5.1.0/netlimiter-5.5.1.0-x86.msi#/_setup.msi_",
+            "hash": "10d40264413e3a23aa11eaafbedec145c94b42fb419e8fb610322abcbe59d573"
+        }
+    },
     "installer": {
-        "args": [
-            "/exenoui",
-            "/exenoupdates",
-            "/qn",
-            "APPDIR=\"$dir\"",
-            "/l*v \"$dir\\installation.log\""
+        "script": [
+            "$msi = \"$dir\\_setup.msi_\"",
+            "if (!(Test-Path $msi)) { error 'NetLimiter installer not found.'; break }",
+            "$p = Start-Process msiexec.exe -ArgumentList @('/i', \"`\"$msi`\"\", '/qn', \"APPDIR=`\"$dir`\"\", '/norestart', '/l*v', \"`\"$dir\\installation.log`\"\") -Wait -PassThru -Verb RunAs",
+            "if ($p.ExitCode -notin @(0, 3010)) { error \"NetLimiter installation failed with exit code $($p.ExitCode).\"; break }",
+            "Remove-Item $msi -Force"
         ]
     },
     "uninstaller": {
         "script": [
-            "$ID = (Get-CimInstance Win32_Product -Filter \"Name = 'NetLimiter 4'\").IdentifyingNumber",
-            "msiexec.exe /x $ID /qn NL_CLEAN_SETTINGS=1",
-            "    # Prevent failed installation",
-            "Start-Sleep -Seconds 3"
+            "$keys = @(",
+            "    'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NetLimiter',",
+            "    'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NetLimiter'",
+            ")",
+            "$key = $keys | Where-Object { Test-Path $_ } | Select-Object -First 1",
+            "if ($key) {",
+            "    $quiet = (Get-ItemProperty $key).QuietUninstallString",
+            "    $id = [regex]::Match([string]$quiet, '\\{[0-9A-Fa-f-]+\\}').Value",
+            "    if (!$id) { error 'Could not determine the NetLimiter product code.'; break }",
+            "    $p = Start-Process msiexec.exe -ArgumentList @('/x', $id, '/qn', '/norestart') -Wait -PassThru -Verb RunAs",
+            "    if ($p.ExitCode -notin @(0, 3010)) { error \"NetLimiter uninstallation failed with exit code $($p.ExitCode).\"; break }",
+            "}"
         ]
     },
     "shortcuts": [
         [
-            "NLClientApp.exe",
+            "NetLimiter\\NLClientApp.exe",
             "NetLimiter"
         ]
     ],
@@ -43,6 +59,16 @@
         "regex": "netlimiter-(?<version>[\\d.]+)\\.exe"
     },
     "autoupdate": {
-        "url": "https://www.netlimiter.com/download/nl/netlimiter-$version.exe"
+        "architecture": {
+            "64bit": {
+                "url": "https://download.netlimiter.com/nl/$version/netlimiter-$version-x64.msi#/_setup.msi_"
+            },
+            "arm64": {
+                "url": "https://download.netlimiter.com/nl/$version/netlimiter-$version-arm64.msi#/_setup.msi_"
+            },
+            "32bit": {
+                "url": "https://download.netlimiter.com/nl/$version/netlimiter-$version-x86.msi#/_setup.msi_"
+            }
+        }
     }
 }

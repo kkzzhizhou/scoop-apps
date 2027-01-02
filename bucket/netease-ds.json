@@ -14,8 +14,8 @@
     },
     "checkver": {
         "script": [
-            "$bucketDir = Split-Path (Split-Path $file -Parent) -Parent",
-            "$result = & (Join-Path $bucketDir 'scripts\\netease-ds\\checkver.ps1')",
+            "$bucketDir = Split-Path -LiteralPath (Split-Path -LiteralPath $file)",
+            "$result = & \"$bucketDir\\scripts\\netease-ds\\checkver.ps1\"",
             "$script:ver = $result.Version",
             "$script:matchesHashtable = $result.Matches",
             "$script:regexp = $null",
@@ -36,12 +36,13 @@
         "url": "https://m.ds.163.com/p/builtin/policy/privacy/"
     },
     "post_install": [
-        "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+        "Copy-Item -LiteralPath \"$bucketsdir\\$bucket\\scripts\\ExternalRuntimeData.psm1\" -Destination \"$dir\\ExternalRuntimeData.psm1\" -Force",
+        "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
         "Mount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:LocalAppData\\ds_client\"",
         "Remove-Module -Name ExternalRuntimeData"
     ],
     "pre_install": [
-        "& (Join-Path (Find-BucketDirectory -Name $bucket -Root) 'scripts\\netease-ds\\pre_install.ps1')",
+        "& \"$bucketsdir\\$bucket\\scripts\\netease-ds\\pre_install.ps1\"",
         "# Expand-7zipArchive (extracted in script)"
     ],
     "shortcuts": [
@@ -52,7 +53,7 @@
     ],
     "uninstaller": {
         "script": [
-            "Import-Module $(Join-Path $(Find-BucketDirectory -Name $bucket -Root) scripts/ExternalRuntimeData.psm1)",
+            "Import-Module \"$dir\\ExternalRuntimeData.psm1\" -Force",
             "Dismount-ExternalRuntimeData -Source \"$persist_dir\" -Target \"$env:LocalAppData\\ds_client\"",
             "Remove-Module -Name ExternalRuntimeData"
         ]
